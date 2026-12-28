@@ -87,6 +87,15 @@ public class Main extends Activity {
             Widget.weather(Main.this,lat,lon,current);
             android.util.Log.i("Sky","Weather received");
         }
+        @JavascriptInterface public void pin() {
+            runOnUiThread(() -> {
+                android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(Main.this);
+                if (!manager.isRequestPinAppWidgetSupported() ||
+                    !manager.requestPinAppWidget(new android.content.ComponentName(Main.this,Widget.class),null,null)) {
+                    android.widget.Toast.makeText(Main.this,"Use your launcher's widget picker",android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public void locate() {
             runOnUiThread(() -> {
                 if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)

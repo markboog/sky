@@ -19,6 +19,7 @@
 <div id="results"></div>
 <button id="gps">Use my location</button> <button id="rename">Rename</button> <button id="remove">Remove</button>
 </section>
+<button id="pin" hidden>Add widget</button>
 <div id="status" role="status"></div>
 <section class="hero">
 <div id="clock"></div>
@@ -28,9 +29,11 @@
 </section>
 <section><h2>Next 24 hours</h2><div id="hours"></div></section>
 <section><h2>7-day forecast</h2><div id="week"></div></section>
-<section><h2>Moon & sun</h2><div id="moon"></div><div id="times"></div></section>
+<section><h2>Moon & sun</h2><div class="lunar"><canvas id="disk" width="240" height="240" aria-hidden="true"></canvas><div id="moon"></div></div><div id="times"></div></section>
 <section><h2>Planets tonight</h2><div id="planets"></div><small>Viewing windows assume clear skies and an open horizon.</small></section>
 <section><h2>Next 48 hours</h2><div id="events"></div></section>
-<footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine</footer>
+<footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine · <details><summary>Image credits</summary>
+Moon: NASA, Apollo 11. Mercury: NASA, Johns Hopkins APL and Carnegie Institution of Washington. Venus: NASA/JPL-Caltech, Mariner 10. Mars: NASA/JPL, Viking. Jupiter and Saturn: NASA/JPL/Space Science Institute, Cassini.
+</details></footer>
 </main>
 </body></html>

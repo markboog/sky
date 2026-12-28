@@ -5,7 +5,7 @@ function sky(lat, lon, timestamp) {
   var phase = a.MoonPhase(now);
   var phases = ['New moon','Thin crescent, growing','Half moon, growing','Nearly full, growing',
     'Full moon','Past full, shrinking','Half moon, shrinking','Thin crescent, shrinking'];
-  var result = {phase: phases[Math.round(phase / 45) % 8],
+  var result = {angle:phase,phase: phases[Math.round(phase / 45) % 8],
     light: Math.round(100 * a.Illumination('Moon', now).phase_fraction),
     planets: [], events: []};
   function position(body, time) {

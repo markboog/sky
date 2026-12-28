@@ -29,15 +29,47 @@ function rows(id, data) {
     box.append(row);
   }
 }
+const moonPhoto = new Image();
+moonPhoto.src = 'Moon.jpg';
+function drawMoon(angle) {
+  const canvas = el('disk'), ctx = canvas.getContext('2d');
+  if (!moonPhoto.naturalWidth) {
+    moonPhoto.onload = ()=>drawMoon(angle);
+    return;
+  }
+  const radius = canvas.width/2;
+  ctx.clearRect(0,0,240,240);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(radius,radius,radius,0,Math.PI*2);
+  ctx.clip();
+  ctx.drawImage(moonPhoto,0,0,240,240);
+  const a = angle*Math.PI/180;
+  const side = angle<180 ? 1 : -1;
+  ctx.fillStyle='rgba(5,12,24,0.87)';
+  for(let y=0;y<240;y++) {
+    const edge = Math.sqrt(radius*radius-(y-radius)**2);
+    const end = radius+side*edge*Math.cos(a);
+    ctx.fillRect(side===1 ? 0 : end,y,side===1 ? end : 240-end,1);
+  }
+  ctx.restore();
+}
 function render(p, weather) {
   zone = weather?.timezone || p.zone;
   clock();
   const s = sky(p.lat,p.lon,Date.now());
   if (native) native.sky(p.lat,p.lon,JSON.stringify(s));
+  drawMoon(s.angle);
   text('moon',s.phase+' · '+s.light+'% lit');
   rows('times',[['Sunrise',time(s.sunrise,true)],['Sunset',time(s.sunset,true)],
     ['Moonrise',time(s.moonrise,true)],['Moonset',time(s.moonset,true)]]);
   rows('planets',s.planets.map(v=>[v.body+' · '+v.direction,time(v.from)+' – '+time(v.until)]));
+  s.planets.forEach((v,i)=>{
+    const photo=document.createElement('img');
+    photo.src=v.body+'.jpg';
+    photo.alt='';
+    el('planets').children[i].prepend(photo);
+  });
   if (!s.planets.length) text('planets','No bright planets in the viewing window.');
   rows('events',s.events.map(v=>[v.name,time(v.time,true)]));
   if (!s.events.length) text('events','No major moon or planetary events found.');
@@ -164,6 +196,10 @@ el('search').onsubmit = async e=>{
     if (!box.children.length) box.textContent='No matches. Try a nearby city.';
   } catch {box.textContent='Search unavailable. Try again later.';}
 };
+if (native && native.pin) {
+  el('pin').hidden=false;
+  el('pin').onclick=()=>native.pin();
+}
 if (places.length) save();
 else {
   el('manage').hidden=false;
