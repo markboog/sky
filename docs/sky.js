@@ -83,6 +83,6 @@ function weatherCode(code) {
     85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorms',96:'Storms with hail',99:'Storms with hail'};
   return names[code] || 'Unknown';
 }
-var forecastUrl = 'https://api.open-meteo.com/v1/forecast?current=temperature_2m,apparent_temperature,cloud_cover,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=24&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime';
+var forecastUrl = 'https://api.open-meteo.com/v1/forecast?current=temperature_2m,apparent_temperature,cloud_cover,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime';
 if (typeof module !== 'undefined') module.exports = {sky:sky,weatherCode:weatherCode};
 

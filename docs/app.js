@@ -54,7 +54,9 @@ function render(p, weather) {
   }));
   if (!weather?.hourly) return;
   const h = weather.hourly;
-  h.time.forEach((t,i)=>{
+  const start = Math.max(0,h.time.findIndex(t=>t*1000>=Date.now()));
+  h.time.slice(start,start+24).forEach((t,index)=>{
+    const i = index+start;
     const item = document.createElement('div');
     item.className = 'hour';
     item.append(time(t*1000));
@@ -110,6 +112,9 @@ function save() {
   localStorage.setItem('selected',selected);
   el('places').replaceChildren(...places.map((p,i)=>new Option(p.name,i)));
   el('places').value = selected;
+  el('places').disabled=false;
+  el('rename').disabled=false;
+  el('remove').disabled=false;
   el('manage').hidden = true;
   refresh();
 }
@@ -159,9 +164,16 @@ el('search').onsubmit = async e=>{
     if (!box.children.length) box.textContent='No matches. Try a nearby city.';
   } catch {box.textContent='Search unavailable. Try again later.';}
 };
-if (!places.length) places=[{name:'Zeeland, Michigan',lat:42.812,lon:-86.018,zone:'America/Detroit'}];
-save();
+if (places.length) save();
+else {
+  el('manage').hidden=false;
+  el('places').replaceChildren(new Option('Choose a location',''));
+  el('places').disabled=true;
+  el('rename').disabled=true;
+  el('remove').disabled=true;
+  text('status','Search for a city or use your location to start.');
+}
 setInterval(clock,1000);
 setInterval(refresh,1800000);
-if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+if (!native && location.protocol==='https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 
