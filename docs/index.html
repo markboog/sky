@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c30">
+<title>Sky & Weather</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="sky.css">
+<script defer src="astronomy.js"></script>
+<script defer src="sky.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><select id="places" aria-label="Saved locations"></select><button id="add" aria-label="Add location">＋</button><button id="refresh" aria-label="Refresh">↻</button></header>
+<section id="manage" hidden>
+<form id="search"><input id="query" placeholder="City or ZIP code" aria-label="City or ZIP code" required><button>Find</button></form>
+<div id="results"></div>
+<button id="gps">Use my location</button> <button id="rename">Rename</button> <button id="remove">Remove</button>
+</section>
+<div id="status" role="status"></div>
+<section class="hero">
+<div id="clock"></div>
+<div id="date"></div>
+<div class="weather"><strong id="temp">—</strong><div id="conditions"></div></div>
+<div id="stats"></div>
+</section>
+<section><h2>Next 24 hours</h2><div id="hours"></div></section>
+<section><h2>7-day forecast</h2><div id="week"></div></section>
+<section><h2>Moon & sun</h2><div id="moon"></div><div id="times"></div></section>
+<section><h2>Planets tonight</h2><div id="planets"></div><small>Viewing windows assume clear skies and an open horizon.</small></section>
+<section><h2>Next 48 hours</h2><div id="events"></div></section>
+<footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine</footer>
+</main>
+</body></html>

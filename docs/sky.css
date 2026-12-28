@@ -1,0 +1,32 @@
+* {box-sizing:border-box}
+:root {color-scheme:dark;font:16px system-ui,sans-serif;background:#0b1525;color:#edf4ff}
+body {margin:0;background:radial-gradient(ellipse at 70% 0,#263a5b,transparent 480px)}
+main {max-width:660px;margin:auto;padding:20px 16px 36px}
+header,form,.weather,.row {display:flex;align-items:center;gap:10px}
+header {margin-bottom:12px}
+select,input,button {font:inherit;color:inherit;background:#243653;border:1px solid #435574;border-radius:14px;padding:11px}
+select,input {min-width:0;flex:1}
+button {cursor:pointer}
+header button {width:46px;font-size:21px;padding:8px}
+section {background:#17263d;border:1px solid #30425a;padding:18px;border-radius:21px;margin:12px 0}
+.hero {background:linear-gradient(145deg,#263f62,#1e2a45)}
+#clock {font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+#date,footer,small,#stats,#updated {color:#bccde4}
+.weather {margin:18px 0 10px;gap:18px}
+#temp {font-size:58px;letter-spacing:-3px;font-weight:500}
+#conditions,#moon {font-size:20px}
+#stats {line-height:1.6}
+h2 {font-size:18px;margin:0 0 14px;color:#ffd99a}
+#hours {display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x proximity}
+.hour {min-width:85px;text-align:center;scroll-snap-align:start;font-size:14px}
+.hour strong {display:block;font-size:22px;margin:8px 0}
+.hour small {display:block;margin-top:6px}
+.row {justify-content:space-between;padding:12px 0;border-bottom:1px solid #31435a}
+.row:last-child {border:0}
+.row span:last-child {text-align:right;color:#c7ddfa}
+#status {color:#ffdb9d}
+#results button {display:block;width:100%;text-align:left;margin:8px 0}
+#manage button {margin-top:6px}
+footer,small {font-size:13px;line-height:1.5}
+footer {padding:10px}
+#moon {margin-bottom:12px}

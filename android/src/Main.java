@@ -1,0 +1,126 @@
+package org.markboog.sky;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.webkit.*;
+import java.io.*;
+import java.net.*;
+import java.util.concurrent.*;
+import org.json.JSONObject;
+
+public class Main extends Activity {
+    private WebView page;
+    private final ExecutorService pool = Executors.newFixedThreadPool(2);
+    private CancellationSignal locationRequest;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        page = new WebView(this);
+        setContentView(page);
+        page.setOnApplyWindowInsetsListener((view,insets) -> {
+            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        WebSettings settings = page.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        page.setWebChromeClient(new WebChromeClient());
+        page.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return true;
+            }
+        });
+        page.addJavascriptInterface(new Bridge(), "SkyAndroid");
+        page.loadUrl("file:///android_asset/index.html");
+    }
+
+    static String download(String address) throws IOException {
+        URL url = new URL(address);
+        if (!"https".equals(url.getProtocol()) ||
+            !("api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
+            throw new IOException("Unexpected host");
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.setInstanceFollowRedirects(false);
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(12000);
+        try {
+            if (c.getResponseCode()!=200) throw new IOException("Request failed");
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"))) {
+                StringBuilder out = new StringBuilder();
+                String line;
+                while ((line=reader.readLine())!=null) {
+                    out.append(line);
+                    if (out.length()>1000000) throw new IOException("Too large");
+                }
+                return out.toString();
+            }
+        } finally { c.disconnect(); }
+    }
+
+    private void send(String script) {
+        runOnUiThread(() -> { if (!isDestroyed()) page.evaluateJavascript(script,null); });
+    }
+
+    public class Bridge {
+        @JavascriptInterface public void fetch(String url, int id) {
+            pool.execute(() -> {
+                String result;
+                try { result = new JSONObject(download(url)).toString(); }
+                catch (Exception e) { result = "null"; android.util.Log.w("Sky","Network: "+e.getClass().getSimpleName()); }
+                send("receive("+id+",JSON.parse("+JSONObject.quote(result)+"))");
+            });
+        }
+        @JavascriptInterface public void select(double lat, double lon) {
+            Widget.select(Main.this,lat,lon);
+        }
+        @JavascriptInterface public void sky(double lat,double lon,String data) { Widget.sky(Main.this,lat+","+lon,data); android.util.Log.i("Sky","Sky calculated"); }
+        @JavascriptInterface public void weather(double lat, double lon, String current) {
+            Widget.weather(Main.this,lat,lon,current);
+            android.util.Log.i("Sky","Weather received");
+        }
+        @JavascriptInterface public void locate() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)
+                    getLocation();
+                else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},1);
+            });
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
+        if (code==1 && grants.length>0 && grants[0]==PackageManager.PERMISSION_GRANTED) getLocation();
+        else send("located(null)");
+    }
+
+    private void getLocation() {
+        LocationManager manager = getSystemService(LocationManager.class);
+        if (locationRequest!=null) locationRequest.cancel();
+        locationRequest = new CancellationSignal();
+        try {
+            String provider = manager.isProviderEnabled("fused") ? "fused" : LocationManager.NETWORK_PROVIDER;
+            manager.getCurrentLocation(provider,locationRequest,getMainExecutor(),this::located);
+        } catch (RuntimeException e) { located(null); }
+    }
+
+    private void located(Location location) {
+        if (location==null) send("located(null)");
+        else send("located("+location.getLatitude()+","+location.getLongitude()+")");
+    }
+
+    @Override protected void onDestroy() {
+        if (locationRequest!=null) locationRequest.cancel();
+        pool.shutdownNow();
+        page.destroy();
+        super.onDestroy();
+    }
+}
+
