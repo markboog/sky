@@ -52,8 +52,9 @@ public class Main extends Activity {
 
     static String download(String address) throws IOException {
         URL url = new URL(address);
+        boolean orbital = "celestrak.org".equals(url.getHost()) && "/NORAD/elements/gp.php".equals(url.getPath());
         if (!"https".equals(url.getProtocol()) ||
-            !("api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
+            !(orbital || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
             throw new IOException("Unexpected host");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setInstanceFollowRedirects(false);
@@ -66,7 +67,8 @@ public class Main extends Activity {
                 String line;
                 while ((line=reader.readLine())!=null) {
                     out.append(line);
-                    if (out.length()>1000000) throw new IOException("Too large");
+                    if (orbital) out.append('\n');
+                    if (out.length()>(orbital?3500000:1000000)) throw new IOException("Too large");
                 }
                 return out.toString();
             }
@@ -105,6 +107,24 @@ public class Main extends Activity {
     }
 
     public class Bridge {
+        @JavascriptInterface public void orbits(String group,int id) {
+            if (!"ISS".equals(group) && !"Starlink".equals(group)) return;
+            String query="ISS".equals(group)?"CATNR=25544":"GROUP=starlink";
+            pool.execute(() -> {
+                try {
+                    String source=download("https://celestrak.org/NORAD/elements/gp.php?"+query+"&FORMAT=TLE");
+                    send("receive("+id+","+JSONObject.quote(source)+")");
+                } catch (IOException e) { send("receive("+id+",null)"); }
+            });
+        }
+        @JavascriptInterface public void remind(String name,long when) {
+            runOnUiThread(() -> {
+                pendingReminder=()->Reminder.schedule(Main.this,name,when);
+                if (android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},4);
+                } else finishReminder();
+            });
+        }
         @JavascriptInterface public void redMoon() { readRedMoon(); }
         @JavascriptInterface public void week(long firstDay) {
             runOnUiThread(() -> {
@@ -155,7 +175,15 @@ public class Main extends Activity {
         }
     }
 
+    private Runnable pendingReminder;
+    private void finishReminder() {
+        boolean allowed=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        if (allowed && pendingReminder!=null) pendingReminder.run();
+        pendingReminder=null;
+        send("reminderStatus("+allowed+")");
+    }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
+        if (code==4) { finishReminder(); return; }
         if (code==2) {
             if (CalendarData.permitted(this)) { readWeek(); readRedMoon(); }
             else send("receiveWeek("+weekStart+",null)");

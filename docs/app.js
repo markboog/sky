@@ -71,8 +71,10 @@ function render(p, weather) {
     el('planets').children[i].prepend(photo);
   });
   if (!s.planets.length) text('planets','No bright planets in the viewing window.');
+
   rows('events',s.events.map(v=>[v.name,time(v.time,true)]));
   if (!s.events.length) text('events','No major moon or planetary events found.');
+  if (typeof watchSky==='function') watchSky(s,p);
   const c = weather?.current;
   text('temp',c ? Math.round(c.temperature_2m)+'°F' : '—');
   text('conditions',c ? weatherCode(c.weather_code) : 'Weather unavailable');

@@ -13,6 +13,9 @@
 <script defer src="app.js"></script>
 <script defer src="ical.js"></script>
 <script defer src="calendar.js"></script>
+<script defer src="satellite.js"></script>
+<script defer src="passes.js"></script>
+<script defer src="navigation.js"></script>
 </head>
 <body>
 <main>
@@ -35,10 +38,19 @@
 <section><h2>7-day forecast</h2><div id="week"></div></section>
 <section><h2>Moon & sun</h2><div class="lunar"><canvas id="disk" width="240" height="240" aria-hidden="true"></canvas><div id="moon"></div></div><div id="times"></div></section>
 <section><h2>Planets tonight</h2><div id="planets"></div><small>Viewing windows assume clear skies and an open horizon.</small></section>
+<section id="passes"><h2>ISS & Starlink</h2><div id="pass-list"></div>
+<small>Predicted sunlit passes under dark skies. Clouds and satellite brightness affect visibility.</small></section>
 <section><h2>Next 48 hours</h2><div id="events"></div></section>
 <footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine · <details><summary>Image credits</summary>
 Moon: NASA, Apollo 11. Mercury: NASA, Johns Hopkins APL and Carnegie Institution of Washington. Venus: NASA/JPL-Caltech, Mariner 10. Mars: NASA/JPL, Viking. Jupiter and Saturn: NASA/JPL/Space Science Institute, Cassini.
 </details></footer>
+<nav id="jump"><button id="jump-toggle" aria-expanded="false">Sections ↑</button>
+<div id="jump-list" hidden></div></nav>
+<dialog id="reminder"><h2 id="reminder-title"></h2><div id="reminder-time"></div>
+<label>Remind me <select id="lead"><option value="0">At the time</option><option value="5">5 minutes before</option>
+<option value="10" selected>10 minutes before</option><option value="30">30 minutes before</option></select></label>
+<div class="calendar-actions"><button id="save-reminder">Set reminder</button><button id="cancel-reminder">Close</button></div>
+<div id="reminder-status" role="status"></div></dialog>
 <dialog id="agenda">
 <header><button id="prev-week" aria-label="Previous week">‹</button><h2 id="week-title"></h2><button id="next-week" aria-label="Next week">›</button><button id="close-agenda" aria-label="Close calendar">×</button></header>
 <div id="calendar-status" role="status"></div>

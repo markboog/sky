@@ -1,7 +1,17 @@
 * {box-sizing:border-box}
 :root {color-scheme:dark;font:16px system-ui,sans-serif;background:#0b1525;color:#edf4ff}
 body {margin:0;background:radial-gradient(ellipse at 70% 0,#263a5b,transparent 480px)}
-main {max-width:660px;margin:auto;padding:20px 16px 36px}
+main {max-width:660px;margin:auto;padding:20px 16px 92px}
+#jump {position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3}
+#jump-toggle {background:#d6e6ff;color:#122541;font-weight:600;box-shadow:0 3px 16px #0006}
+#jump-list {position:absolute;right:0;bottom:56px;width:220px;background:#20334e;border-radius:16px;padding:8px;box-shadow:0 4px 20px #0008}
+#jump-list button {display:block;text-align:left;width:100%;border:0;padding:9px}
+#reminder {width:min(92vw,440px);border:1px solid #526783;border-radius:20px;background:#162841;color:inherit;padding:20px}
+#reminder::backdrop {background:#081426bb}
+#reminder-time,#reminder-status {margin:12px 0;color:#c0d5ef}
+.watch {font-size:13px;color:#cbe2ff;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px}
+.watch button {font-size:13px;padding:6px 10px}
+section {scroll-margin-top:16px}
 #red-moon {margin-bottom:12px;color:#a0adc0;font-size:13px}
 #red-moon.rising {background:#720d1d;color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;
   text-align:center;padding:22px 8px;border:2px solid #ff5665;border-radius:16px;box-shadow:0 4px 22px #b300293d}

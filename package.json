@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "astronomy-engine": "2.1.19",
-    "ical.js": "2.2.1"
+    "ical.js": "2.2.1",
+    "satellite.js": "6.0.1"
   }
 }
