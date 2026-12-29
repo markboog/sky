@@ -54,3 +54,28 @@ test("event alert summary handles off, partial, and all on",()=>{
   for (const [k] of box.cats) allOn[k]=true;
   assert.equal(box.summarize({config:{lead:30,on:allOn}}),"All on · 30 min");
 });
+test("outdoor rating scores ideal vs harsh days and explains why",()=>{
+  const skyCode=source("sky.js"), cond=source("conditions.js"), box=vm.createContext({});
+  vm.runInContext(skyCode.slice(skyCode.indexOf("function weatherCode"),skyCode.indexOf("var forecastUrl"))+cond.slice(0,cond.indexOf("function ratingCard"))+";this.rateOutdoor=rateOutdoor;this.rateSky=rateSky",box);
+  const ideal=box.rateOutdoor({apparent_temperature:70,weather_code:0,cloud_cover:10,wind_speed_10m:5,wind_gusts_10m:8,dew_point_2m:50,visibility:16093,uv_index:2},{us_aqi:20,pm2_5:3},null);
+  assert.equal(ideal.score,10);
+  assert.equal(ideal.word,"Ideal");
+  assert.match(ideal.summary,/Great outside/);
+  const harsh=box.rateOutdoor({apparent_temperature:15,weather_code:95,cloud_cover:100,wind_speed_10m:28,wind_gusts_10m:45,dew_point_2m:75,visibility:800,uv_index:0},{us_aqi:180,pm2_5:90},null);
+  assert.ok(harsh.score<=1,"expected <=1, got "+harsh.score);
+  assert.equal(harsh.word,"Terrible");
+  assert.match(harsh.summary,/Held back by/);
+  const clearNight=box.rateSky({cloud_cover:5,weather_code:0,visibility:16093,wind_gusts_10m:8},{pm2_5:4},{light:8});
+  assert.equal(clearNight.score,10);
+  const badNight=box.rateSky({cloud_cover:95,weather_code:61,visibility:2000,wind_gusts_10m:35},{pm2_5:45},{light:95});
+  assert.equal(badNight.score,0);
+});
+test("meteor showers sort chronologically from any date",()=>{
+  const code=source("happenings.js"), box=vm.createContext({});
+  vm.runInContext(code.slice(0,code.indexOf("function kpSummary"))+";this.nextShowers=nextShowers",box);
+  const dec28=Date.UTC(2026,11,28,12,0,0);
+  const top=box.nextShowers(dec28,2,()=>25);
+  assert.equal(top[0].name,"Quadrantids");
+  assert.equal(top[0].moon,25);
+  assert.ok(top[0].peak>dec28 && top[1].peak>top[0].peak);
+});

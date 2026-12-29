@@ -118,6 +118,7 @@ function render(p, weather) {
   if (!s.events.length) text('events','No major moon or planetary events found.');
   watchSky(s,p);
   renderAlerts();
+  renderConditions(weather,s);
   skyDetails(s,p);
   showGlance();
   showAgenda();
@@ -179,6 +180,7 @@ async function refresh() {
   const cached = JSON.parse(localStorage.getItem(cacheKey(p)) || 'null');
   if (native) native.select(p.lat,p.lon);
   render(p,cached);
+  loadAirQuality(p);
   text('status','Updating weather…');
   try {
     const w = await request(forecastUrl+'&timezone=auto&latitude='+p.lat+'&longitude='+p.lon);

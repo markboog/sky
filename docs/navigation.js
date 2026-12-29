@@ -10,7 +10,7 @@ function showTab(name) {
   try { localStorage.setItem("tab",name); } catch {}
   showAgenda();
   if (name==="today") loadHistory();
-  if (name==="sky") { renderAlerts(); if (native?.alerts) native.alerts(); }
+  if (name==="sky") { renderAlerts(); if (native?.alerts) native.alerts(); if (lastRender?.p) loadHappenings(lastRender.p); }
   if (name==="markets") loadMarkets();
   if (name==="reading") loadReading();
   window.scrollTo(0,0);

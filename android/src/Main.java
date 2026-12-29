@@ -68,8 +68,11 @@ public class Main extends Activity {
         boolean orbital = "celestrak.org".equals(url.getHost()) && "/NORAD/elements/gp.php".equals(url.getPath());
         boolean history = "api.wikimedia.org".equals(url.getHost()) && url.getPath().startsWith("/feed/v1/wikipedia/en/onthisday/");
         boolean prices = "query1.finance.yahoo.com".equals(url.getHost()) && "/v8/finance/spark".equals(url.getPath());
+        boolean airQuality = "air-quality-api.open-meteo.com".equals(url.getHost()) && "/v1/air-quality".equals(url.getPath());
+        boolean launches = "ll.thespacedevs.com".equals(url.getHost()) && "/2.2.0/launch/upcoming/".equals(url.getPath());
+        boolean aurora = "services.swpc.noaa.gov".equals(url.getHost()) && "/products/noaa-planetary-k-index.json".equals(url.getPath());
         if (!"https".equals(url.getProtocol()) ||
-            !(orbital || history || prices || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
+            !(orbital || history || prices || airQuality || launches || aurora || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
             throw new IOException("Unexpected host");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setInstanceFollowRedirects(false);
@@ -359,8 +362,10 @@ public class Main extends Activity {
         @JavascriptInterface public void fetch(String url, int id) {
             pool.execute(() -> {
                 String result;
-                try { result = new JSONObject(download(url)).toString(); }
-                catch (Exception e) { result = "null"; android.util.Log.w("Sky","Network: "+e.getClass().getSimpleName()); }
+                try {
+                    String body = download(url).trim();
+                    result = body.startsWith("[") ? new org.json.JSONArray(body).toString() : new JSONObject(body).toString();
+                } catch (Exception e) { result = "null"; android.util.Log.w("Sky","Network: "+e.getClass().getSimpleName()); }
                 send("receive("+id+",JSON.parse("+JSONObject.quote(result)+"))");
             });
         }

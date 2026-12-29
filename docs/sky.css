@@ -102,6 +102,29 @@ h2 {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;margi
 .switch:indeterminate {background:#8fc4ff66}
 .switch:indeterminate::after {transform:translateX(9px);background:#fff}
 #alerts-body .note {display:block;margin-top:10px}
+.rating-head {display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rating-score {flex:0 0 auto;min-width:86px;padding:12px 10px;border-radius:20px;text-align:center;line-height:1}
+.rating-score strong {font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.rating-score span {font-size:13px;opacity:.85;margin-left:2px}
+.rating-score.great {background:#6ff2ac26;color:#83f5b8;border:1px solid #6ff2ac55}
+.rating-score.fair {background:#ffd27a26;color:#ffd27a;border:1px solid #ffd27a55}
+.rating-score.poor {background:#ffad6626;color:#ffbe85;border:1px solid #ffad6655}
+.rating-score.bad {background:#ff7a7a26;color:#ff9c9c;border:1px solid #ff7a7a55}
+.rating-meta b {display:block;font-size:18px;color:#fff;margin-bottom:2px}
+.rating-meta p {margin:0;font-size:14px;color:#dce8fa;line-height:1.4}
+.rating-meter {margin:4px 0 14px}
+.rating-bar {position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff7a7a 0%,#ffad66 30%,#ffd27a 55%,#6ff2ac 100%)}
+.rating-bar i {position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #16253c;transform:translateX(-50%);box-shadow:0 2px 6px #0006}
+.rating-scale {display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:var(--soft)}
+.breakdown {margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.breakdown .row {padding:8px 0;font-size:14px}
+.good-txt {color:#83f5b8}
+.warn-txt {color:#ffd27a}
+.bad-txt {color:#ff9c9c}
+.subhead {font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:16px 0 4px}
+#happenings-body .row > span:first-child {display:flex;align-items:center;gap:8px;min-width:0}
+#happenings-body .row > span:last-child {white-space:nowrap;font-size:13px}
+#outdoor-body .note,#sky-rating-body .note {display:block;margin-top:8px}
 #red-moon {margin-bottom:12px;padding:0 6px;color:#a9b8d0;font-size:13px}
 .red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:2px}
 #red-moon.rising {background:linear-gradient(155deg,#9c1429,#5c0815);color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;text-align:center;padding:22px 10px;border-radius:26px;box-shadow:0 10px 30px #b3002950}

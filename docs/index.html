@@ -17,6 +17,8 @@
 <script defer src="satellite.js"></script>
 <script defer src="passes.js"></script>
 <script defer src="alerts.js"></script>
+<script defer src="conditions.js"></script>
+<script defer src="happenings.js"></script>
 <script defer src="details.js"></script>
 <script defer src="today.js"></script>
 <script defer src="markets.js"></script>
@@ -43,13 +45,16 @@
 <strong id="temp">—</strong><div id="conditions"></div><div id="range"></div>
 <div id="stats"></div>
 </section>
+<section id="outdoor" data-tab="weather"><h2 data-icon="star">Outdoor rating &amp; air quality</h2><div id="outdoor-body"></div></section>
 <section data-tab="weather"><h2 data-icon="clock">Next 24 hours</h2><div id="hours" class="hours"></div></section>
 <section data-tab="weather"><h2 data-icon="calendar">7-day forecast</h2><div id="week"></div></section>
+<section id="sky-rating" data-tab="sky"><h2 data-icon="star">Sky viewing rating</h2><div id="sky-rating-body"></div></section>
 <section data-tab="sky"><h2 data-icon="crescent">Moon & sun</h2><div class="lunar"><canvas id="disk" width="240" height="240" aria-hidden="true"></canvas><div id="moon"></div></div><div id="phases"></div><div id="times"></div></section>
 <section data-tab="sky"><h2 data-icon="planet">Planets tonight</h2><div id="planets"></div><small>Viewing windows assume clear skies and an open horizon.</small></section>
 <section data-tab="sky"><h2 data-icon="star">Next 48 hours</h2><div id="events"></div></section>
 <section id="passes" data-tab="sky"><h2 data-icon="satellite">ISS & Starlink</h2><div id="pass-list"></div>
 <small>Predicted sunlit passes under dark skies. Clouds and satellite brightness affect visibility.</small></section>
+<section id="happenings" data-tab="sky"><h2 data-icon="star">Launches &amp; what else is up</h2><div id="happenings-body"></div></section>
 <section id="alerts" data-tab="sky"><h2 data-icon="bell">Upcoming event notifications</h2><div id="alerts-body"></div></section>
 <div id="reading" data-tab="reading"></div>
 <div id="market-page" data-tab="markets"><section class="hero"><h2>World stock markets</h2><strong id="market-mood"></strong><div id="market-balance" hidden><i></i></div><small id="market-note"></small></section><div id="market-list"></div>
