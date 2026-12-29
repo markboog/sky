@@ -79,3 +79,19 @@ test("meteor showers sort chronologically from any date",()=>{
   assert.equal(top[0].moon,25);
   assert.ok(top[0].peak>dec28 && top[1].peak>top[0].peak);
 });
+test("solar system model finds real Earth lineups and planet-planet alignments",()=>{
+  const A=require("../docs/astronomy.js");
+  const code=source("solar.js"), box=vm.createContext({Astronomy:A,Date});
+  vm.runInContext(code.slice(0,code.indexOf("// Deterministic seeded"))+";this.solarPositions=solarPositions;this.active=activeSolarAlignments;this.upcoming=upcomingSolarAlignments",box);
+  const dec29=Date.UTC(2026,11,29,13,0,0);
+  const pos=box.solarPositions(new Date(dec29));
+  assert.equal(Object.keys(pos.bodies).length,9);
+  assert.ok(Number.isFinite(pos.moonLon));
+  const list=box.upcoming(dec29);
+  assert.ok(list.some(x=>x.title==="Jupiter opposition" && new Date(x.time).toISOString().startsWith("2027-02-11")));
+  assert.ok(list.some(x=>x.title==="Mars opposition" && new Date(x.time).toISOString().startsWith("2027-02-19")));
+  assert.ok(list.some(x=>x.title==="Mercury inferior conjunction" && new Date(x.time).toISOString().startsWith("2027-02-18")));
+  const jupPos=box.solarPositions(new Date("2027-02-11T00:17:00Z"));
+  const act=box.active(jupPos);
+  assert.ok(act.lines.some(l=>l.kind==="earth" && l.bodies.includes("Jupiter") && l.diff<0.5));
+});
