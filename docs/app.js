@@ -117,6 +117,7 @@ function render(p, weather) {
   });
   if (!s.events.length) text('events','No major moon or planetary events found.');
   watchSky(s,p);
+  renderAlerts();
   skyDetails(s,p);
   showGlance();
   showAgenda();

@@ -52,7 +52,7 @@ If `.local/browser_check.py` is present, run `python -X utf8 .local/browser_chec
 
 ## Safety and collaboration rules
 
-- Ask before committing/pushing to `main`, changing phone system/battery/network settings, writing calendar records, or sending any email.
+- The user authorized building, installing to the paired Android device, and committing/pushing Sky changes to `origin/main` as they are made, **after** running tests and scanning the staged diff for private data. Still ask before force-pushing, changing phone system/battery/network settings, writing calendar records, or sending any email.
 - During phone Kindle tests, use a fake `@kindle.com` address, confirm the email draft fields safely (redacting `From:`), and discard the draft without sending.
 - Do not change unrelated files or re-enable public Drive sharing on any external Google Apps Script helper.
 - At the end of any working turn that changes code, builds, verification state, or open items, update `.local/HANDOFF.md` so Claude, Codex, and Antigravity stay synchronized.

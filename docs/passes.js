@@ -109,6 +109,7 @@ async function loadPasses(p) {
   box.replaceChildren();
   result.forEach((res,i)=>{
     const group=i===0?"ISS":"Starlink";
+    if(res.status==="fulfilled") savePassAlerts(group,res.value);
     if(res.status!=="fulfilled" || !res.value.length) {
       const info=document.createElement("p");
       info.textContent=group+(res.status==="fulfilled"?" · No qualifying passes in 48 hours":" · Orbital data unavailable");

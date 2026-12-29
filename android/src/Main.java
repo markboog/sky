@@ -108,7 +108,7 @@ public class Main extends Activity {
 
     @Override public void onResume() {
         super.onResume();
-        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); }
+        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); }
     }
 
     /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
@@ -235,6 +235,35 @@ public class Main extends Activity {
                 } else finishReminder();
             });
         }
+        @JavascriptInterface public void alerts() { sendAlerts(false); }
+        @JavascriptInterface public void setAlerts(String configJson) {
+            runOnUiThread(() -> {
+                try {
+                    JSONObject cfg=Alerts.normalizeConfig(new JSONObject(configJson));
+                    boolean wants=Alerts.anyEnabled(cfg);
+                    boolean enabledNow=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+                    if (wants && android.os.Build.VERSION.SDK_INT>=33 && !enabledNow
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
+                        pendingAlerts=cfg;
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},5);
+                        return;
+                    }
+                    if (wants && !enabledNow) {
+                        Alerts.saveConfig(Main.this,Alerts.defaultConfig());
+                        sendAlerts(true);
+                        return;
+                    }
+                    Alerts.saveConfig(Main.this,cfg);
+                    sendAlerts(false);
+                } catch (org.json.JSONException e) { sendAlerts(false); }
+            });
+        }
+        @JavascriptInterface public void savePasses(String group,String passesJson) {
+            pool.execute(() -> {
+                Alerts.updatePasses(Main.this,group,passesJson);
+                sendAlerts(false);
+            });
+        }
         @JavascriptInterface public void redMoon() { readRedMoon(); }
         @JavascriptInterface public void week(long firstDay) {
             runOnUiThread(() -> {
@@ -336,9 +365,16 @@ public class Main extends Activity {
             });
         }
         @JavascriptInterface public void select(double lat, double lon) {
+            String next=lat+","+lon;
+            String prev=Widget.prefs(Main.this).getString("place","");
             Widget.select(Main.this,lat,lon);
+            if (!prev.isEmpty() && !prev.equals(next)) Alerts.clearPasses(Main.this);
         }
-        @JavascriptInterface public void sky(double lat,double lon,String data) { Widget.sky(Main.this,lat+","+lon,data); android.util.Log.i("Sky","Sky calculated"); }
+        @JavascriptInterface public void sky(double lat,double lon,String data) {
+            Widget.sky(Main.this,lat+","+lon,data);
+            Alerts.updateSky(Main.this,data);
+            android.util.Log.i("Sky","Sky calculated");
+        }
         @JavascriptInterface public void weather(double lat, double lon, String current) {
             Widget.weather(Main.this,lat,lon,current);
             android.util.Log.i("Sky","Weather received");
@@ -362,14 +398,26 @@ public class Main extends Activity {
     }
 
     private Runnable pendingReminder;
+    private JSONObject pendingAlerts;
+    private void sendAlerts(boolean denied) {
+        send("receiveAlerts(JSON.parse("+JSONObject.quote(Alerts.state(Main.this,denied).toString())+"))");
+    }
     private void finishReminder() {
         boolean allowed=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
         if (allowed && pendingReminder!=null) pendingReminder.run();
         pendingReminder=null;
         send("reminderStatus("+allowed+")");
     }
+    private void finishAlerts() {
+        boolean allowed=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        if (allowed && pendingAlerts!=null) Alerts.saveConfig(Main.this,pendingAlerts);
+        else if (pendingAlerts!=null) try { Alerts.saveConfig(Main.this,Alerts.defaultConfig()); } catch (org.json.JSONException ignored) {}
+        pendingAlerts=null;
+        sendAlerts(!allowed);
+    }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         if (code==4) { finishReminder(); return; }
+        if (code==5) { finishAlerts(); return; }
         if (code==2) {
             watch();
             keepCalendars();

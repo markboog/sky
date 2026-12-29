@@ -45,3 +45,12 @@ test("every page file is saved for use offline",()=>{
   const listed=source("sw.js");
   for (const [,file] of source("index.html").matchAll(/<script defer src="([^"]+)"/g)) assert.ok(listed.includes("'"+file+"'"),file);
 });
+test("event alert summary handles off, partial, and all on",()=>{
+  const code=source("alerts.js"), box=vm.createContext({});
+  vm.runInContext(code.slice(0,code.indexOf("function receiveAlerts"))+";this.summarize=summarizeAlerts;this.cats=alertCategories",box);
+  assert.equal(box.summarize({config:{lead:10,on:{}}}),"All off");
+  assert.equal(box.summarize({config:{lead:5,on:{iss:true,starlink:true}}}),"2 of 6 on · 5 min");
+  const allOn={};
+  for (const [k] of box.cats) allOn[k]=true;
+  assert.equal(box.summarize({config:{lead:30,on:allOn}}),"All on · 30 min");
+});

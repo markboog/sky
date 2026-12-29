@@ -89,6 +89,19 @@ h2 {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;margi
 #planets .row span:last-child {font-size:14px}
 .watch {font-size:13px;color:#cbe2ff;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-2px 0 12px;font-variant-numeric:tabular-nums}
 .watch button {font-size:13px;padding:8px 13px;border-radius:20px;color:#cde4ff;background:#8fc4ff26;gap:6px}
+.alerts-status {display:block;margin:-2px 0 10px;color:#cbe2ff}
+.alert-row {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+.alert-row.master {border-top:0;font-weight:700;color:#fff;background:#ffffff0d;padding:10px 14px;border-radius:16px;margin-bottom:10px}
+.alert-list .alert-row:first-child {border-top:0}
+.alert-lead {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:14px;color:var(--soft)}
+.alert-lead select {flex:0 0 auto;min-width:170px;padding:9px 12px;font-size:14px}
+.switch {appearance:none;-webkit-appearance:none;flex:0 0 46px;width:46px;height:28px;border-radius:14px;background:#ffffff2e;position:relative;cursor:pointer;padding:0;transition:background .15s}
+.switch::after {content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#dbe8ff;transition:transform .15s,background .15s}
+.switch:checked {background:var(--accent)}
+.switch:checked::after {transform:translateX(18px);background:#0c2038}
+.switch:indeterminate {background:#8fc4ff66}
+.switch:indeterminate::after {transform:translateX(9px);background:#fff}
+#alerts-body .note {display:block;margin-top:10px}
 #red-moon {margin-bottom:12px;padding:0 6px;color:#a9b8d0;font-size:13px}
 .red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:2px}
 #red-moon.rising {background:linear-gradient(155deg,#9c1429,#5c0815);color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;text-align:center;padding:22px 10px;border-radius:26px;box-shadow:0 10px 30px #b3002950}
