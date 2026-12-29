@@ -1,0 +1,14 @@
+dist: noble
+language: node_js
+node_js:
+  - "22"
+
+branches:
+  only:
+    - main
+
+install:
+  - npm ci
+
+script:
+  - node --test tests/calendar.test.js tests/pages.test.js

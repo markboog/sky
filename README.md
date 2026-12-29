@@ -27,6 +27,13 @@ The web files are in docs. The bundled Astronomy Engine browser script is from t
 
 Weather and geocoding by [Open-Meteo](https://open-meteo.com/). Sky positions by [Astronomy Engine](https://github.com/cosinekitty/astronomy).
 
+## CI and quality
+
+- **GitHub Actions**: [CI](.github/workflows/ci.yml) runs the Node 22 JS unit tests once with built-in LCOV coverage (skipping Markdown-only changes). [Gitleaks](.github/workflows/gitleaks.yml) and [Semgrep CE](.github/workflows/semgrep.yml) run on `ubuntu-slim` (PRs, `main`, weekly).
+- **Travis CI**: [`.travis.yml`](.travis.yml) configures Node 22 JS unit tests on `main`. Enable `markboog/sky` in [Travis CI](https://app.travis-ci.com/github/markboog) with fork-sharing settings OFF.
+- **CodeScene**: **7.56** Code Health on `main` (Hotspot `8.3`, 5,510 LOC) — [view project](https://codescene.io/projects/89872/jobs/9112363/results).
+- **Codecov**: [codecov.yml](codecov.yml) sets `project` and `patch` to `target: auto`, `threshold: 1%`. Dashboard: [app.codecov.io/gh/markboog/sky](https://app.codecov.io/gh/markboog/sky).
+
 ## Development tools
 
-The JetBrains educational pack is available through 2027-02-17. Renew before it expires. Use Rider for Qu'ikn, DataGrip for databases, and WebStorm for web work.
+The JetBrains educational pack is available through 2027-02-17. Renew before it expires. Rider, DataGrip, PyCharm, and WebStorm are installed via JetBrains Toolbox; sign in to activate.
