@@ -26,7 +26,19 @@ function redMoonState(today, dates) {
 function showRedMoon(days, known) {
   const line = document.getElementById("red-moon");
   line.classList.toggle("rising", days<=0);
-  line.textContent = (days<=0 ? "🔴🌙 Red Moon Rising" : `🌑 Red moon in ${days}d`) + (known ? " •" : "");
+  const relative = offset => offset === 0 ? "today" : offset === 1 ? "tomorrow" : `in ${offset} days`;
+  const date = offset => {
+    const local = new Date();
+    local.setHours(12,0,0,0);
+    local.setDate(local.getDate()+offset);
+    return local.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+  };
+  const remaining = days + RED_MOON_WARNING_DAYS;
+  const headline = days<=0 ? "🔴🌙 Red Moon Rising" : `🌑 Red moon ${relative(days)} · ${date(days)}`;
+  const detail = document.createElement("span");
+  detail.className = "red-moon-date";
+  detail.textContent = `Target ${date(remaining)} · ${relative(remaining)}`;
+  line.replaceChildren(headline + (known ? " •" : ""),detail);
   line.hidden = false;
 }
 

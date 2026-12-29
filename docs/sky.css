@@ -13,6 +13,8 @@ main {max-width:660px;margin:auto;padding:20px 16px 92px}
 .watch button {font-size:13px;padding:6px 10px}
 section {scroll-margin-top:16px}
 #red-moon {margin-bottom:12px;color:#a0adc0;font-size:13px}
+.red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:4px}
+#red-moon.rising .red-moon-date {font-size:16px;font-weight:600;color:#ffe1e5;margin-top:8px}
 #red-moon.rising {background:#720d1d;color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;
   text-align:center;padding:22px 8px;border:2px solid #ff5665;border-radius:16px;box-shadow:0 4px 22px #b300293d}
 header,form,.weather,.row {display:flex;align-items:center;gap:10px}
