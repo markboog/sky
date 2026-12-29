@@ -10,6 +10,7 @@ import org.json.*;
 
 public class Widget extends AppWidgetProvider {
     static final int JOB = 7;
+    static final int PERIODIC = 8;
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences("widget",Context.MODE_PRIVATE);
     }
@@ -40,7 +41,8 @@ public class Widget extends AppWidgetProvider {
             JSONArray planets = sky.getJSONArray("planets");
             List<String> names = new ArrayList<>();
             for(int i=0;i<planets.length();i++) names.add(planets.getJSONObject(i).getString("body"));
-            p.edit().putString("phase",sky.getString("phase"))
+            p.edit().putFloat("angle",(float)sky.optDouble("angle",180))
+                .putString("phase",sky.getString("phase"))
                 .putString("planets",names.isEmpty()?"No bright planets tonight":String.join(" · ",names)).apply();
             show(c);
         } catch (JSONException ignored) {}
@@ -48,6 +50,7 @@ public class Widget extends AppWidgetProvider {
     static void show(Context c) {
         SharedPreferences p = prefs(c);
         RemoteViews view = new RemoteViews(c.getPackageName(),R.layout.widget);
+        view.setImageViewBitmap(R.id.moon,Moon.render(c,p.getFloat("angle",180)));
         view.setTextViewText(R.id.phase,p.getString("phase","Sky & Weather"));
         view.setTextViewText(R.id.planets,p.getString("planets","Tap to open"));
         boolean fresh = System.currentTimeMillis()-p.getLong("updated",0)<7200000;
@@ -58,9 +61,26 @@ public class Widget extends AppWidgetProvider {
     static void schedule(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         if (m.getAppWidgetIds(new ComponentName(c,Widget.class)).length==0) return;
-        JobInfo job = new JobInfo.Builder(JOB,new ComponentName(c,Refresh.class))
-            .setMinimumLatency(0).setOverrideDeadline(30000).build();
-        c.getSystemService(JobScheduler.class).schedule(job);
+        JobScheduler scheduler = c.getSystemService(JobScheduler.class);
+        ComponentName service = new ComponentName(c,Refresh.class);
+        if (scheduler.getPendingJob(PERIODIC)==null) {
+            scheduler.schedule(new JobInfo.Builder(PERIODIC,service)
+                .setPeriodic(30*60*1000,5*60*1000)
+                .setPersisted(true)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .build());
+        }
+        scheduler.schedule(new JobInfo.Builder(JOB,service)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setBackoffCriteria(60000,JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+            .build());
+    }
+    @Override public void onReceive(Context c,Intent intent) {
+        super.onReceive(c,intent);
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            show(c);
+            schedule(c);
+        }
     }
     @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids) {
         show(c);
@@ -68,5 +88,6 @@ public class Widget extends AppWidgetProvider {
     }
     @Override public void onDisabled(Context c) {
         c.getSystemService(JobScheduler.class).cancel(JOB);
+        c.getSystemService(JobScheduler.class).cancel(PERIODIC);
     }
 }

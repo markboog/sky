@@ -20,6 +20,7 @@ public class Refresh extends JobService {
         if (place.isEmpty()) return false;
         String[] coords = place.split(",");
         worker = new Thread(() -> {
+            boolean retry = false;
             try {
                 Context js = Context.enter();
                 js.setOptimizationLevel(-1);
@@ -33,11 +34,15 @@ public class Refresh extends JobService {
                 String url = Context.toString(scope.get("forecastUrl",scope));
                 JSONObject data = new JSONObject(Main.download(url+"&latitude="+coords[0]+"&longitude="+coords[1]));
                 Widget.weather(this,Double.parseDouble(coords[0]),Double.parseDouble(coords[1]),data.getJSONObject("current").toString());
+                android.util.Log.i("Sky","Widget weather updated, job "+params.getJobId());
+            } catch (IOException e) {
+                retry = true;
+                android.util.Log.w("Sky","Widget network retry, job "+params.getJobId()+": "+e.getClass().getSimpleName());
             } catch (Exception e) {
                 android.util.Log.w("Sky","Refresh failed: "+e.getClass().getSimpleName());
             } finally {
                 Context.exit();
-                jobFinished(params,false);
+                jobFinished(params,retry);
             }
         });
         worker.start();

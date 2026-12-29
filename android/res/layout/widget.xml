@@ -1,12 +1,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
  android:id="@+id/panel" android:background="@drawable/panel" android:layout_width="match_parent" android:layout_height="match_parent"
  android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+ <ImageView android:id="@+id/moon" android:layout_width="42dp" android:layout_height="match_parent"
+ android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+ <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="0dp"
+ android:layout_weight="1" android:layout_height="match_parent" android:layout_marginHorizontal="10dp">
+  <TextView android:id="@+id/phase" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom"
+  android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp"
+  android:autoSizeStepGranularity="1sp" android:fontFamily="sans-serif-medium" android:text="Moon" android:textColor="#FFF2D5"/>
+  <TextView android:id="@+id/planets" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="top"
+  android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp"
+  android:autoSizeStepGranularity="1sp" android:text="Tap to open" android:textColor="#C9DAF3"/>
+ </LinearLayout>
  <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center"
  android:text="—" android:textSize="23sp" android:textColor="#FFFFFF" android:fontFamily="sans-serif-medium"/>
- <LinearLayout android:orientation="vertical" android:gravity="center_vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="10dp">
-  <TextView android:id="@+id/phase" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom"
-  android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:text="Moon" android:textColor="#FFDA8C"/>
-  <TextView android:id="@+id/planets" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="top"
-  android:singleLine="true" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp" android:text="Tap to open" android:textColor="#E2EAFA"/>
- </LinearLayout>
 </LinearLayout>
