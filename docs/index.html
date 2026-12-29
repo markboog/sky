@@ -11,6 +11,8 @@
 <script defer src="astronomy.js"></script>
 <script defer src="sky.js"></script>
 <script defer src="app.js"></script>
+<script defer src="ical.js"></script>
+<script defer src="calendar.js"></script>
 </head>
 <body>
 <main>
@@ -24,7 +26,7 @@
 <button id="pin" hidden>Add widget</button>
 <div id="status" role="status"></div>
 <section class="hero">
-<div id="clock"></div>
+<div class="clock-row"><div id="clock"></div><button id="calendar-open">Calendar</button></div>
 <div id="date"></div>
 <div class="weather"><strong id="temp">—</strong><div id="conditions"></div></div>
 <div id="stats"></div>
@@ -37,5 +39,16 @@
 <footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine · <details><summary>Image credits</summary>
 Moon: NASA, Apollo 11. Mercury: NASA, Johns Hopkins APL and Carnegie Institution of Washington. Venus: NASA/JPL-Caltech, Mariner 10. Mars: NASA/JPL, Viking. Jupiter and Saturn: NASA/JPL/Space Science Institute, Cassini.
 </details></footer>
+<dialog id="agenda">
+<header><button id="prev-week" aria-label="Previous week">‹</button><h2 id="week-title"></h2><button id="next-week" aria-label="Next week">›</button><button id="close-agenda" aria-label="Close calendar">×</button></header>
+<div id="calendar-status" role="status"></div>
+<div id="week-events"></div>
+<div class="calendar-actions"><button id="today-week">Today</button><button id="import-calendar">Add iCal</button><button id="clear-calendar" hidden>Clear imports</button></div>
+<details id="alias-settings" hidden><summary>Red Moon</summary>
+<input id="alias-input" type="password" placeholder="Alias" aria-label="Alias" autocomplete="off">
+<button id="alias-add">Add</button><button id="alias-remove">Remove</button>
+<span id="alias-count" role="status"></span></details>
+<input id="calendar-file" type="file" multiple accept=".ics,text/calendar" hidden>
+</dialog>
 </main>
 </body></html>

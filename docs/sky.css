@@ -13,7 +13,21 @@ button {cursor:pointer}
 header button {width:46px;font-size:21px;padding:8px}
 section {background:#17263d;border:1px solid #30425a;padding:18px;border-radius:21px;margin:12px 0}
 .hero {background:linear-gradient(145deg,#263f62,#1e2a45)}
-#clock {font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}
+#clock {font-size:clamp(21px,6.9vw,32px);font-weight:600;font-variant-numeric:tabular-nums}
+.clock-row,.calendar-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#calendar-open {font-size:14px;padding:8px 10px}
+#agenda {color:inherit;background:#101c30;border:1px solid #435574;border-radius:22px;
+  width:min(94vw,620px);max-height:90dvh;padding:16px}
+#agenda::backdrop {background:#051020c9}
+#agenda header {position:sticky;top:-16px;background:#101c30;padding:12px 0;gap:6px}
+#week-title {margin:0;flex:1;text-align:center;font-size:16px}
+#agenda header button {width:36px;flex-shrink:0}
+#week-events h3 {font-size:16px;color:#ffda9a;margin:16px 0 8px}
+#week-events article {padding:10px 12px;background:#223653;margin:6px 0;border-radius:12px;overflow-wrap:anywhere}
+#week-events article small {display:block}
+#calendar-status {color:#ccd9ee;font-size:14px}
+.calendar-actions {justify-content:flex-start;margin-top:18px}
+.calendar-actions button {font-size:14px}
 #date,footer,small,#stats,#updated {color:#bccde4}
 .weather {margin:18px 0 10px;gap:18px}
 #temp {font-size:58px;letter-spacing:-3px;font-weight:500}

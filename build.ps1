@@ -7,7 +7,10 @@ $tools = '.build/android-15'
 $platform = '.build/android-35/android.jar'
 New-Item -Force -ItemType Directory -Path .build/classes,.build/generated,.build/dex | Out-Null
 & "$tools/aapt2.exe" compile --dir android/res -o .build/resources.zip
-& "$tools/aapt2.exe" link -I $platform --manifest android/AndroidManifest.xml --java .build/generated -A docs -o .build/base.apk .build/resources.zip
+New-Item -ItemType Directory -Force .build/assets | Out-Null
+Copy-Item docs/* .build/assets
+if (Test-Path .build/aliases.json) { Copy-Item .build/aliases.json .build/assets/aliases.json }
+& "$tools/aapt2.exe" link -I $platform --manifest android/AndroidManifest.xml --java .build/generated -A .build/assets -o .build/base.apk .build/resources.zip
 javac -encoding UTF-8 -source 11 -target 11 -classpath "$platform;.build/rhino.jar" -d .build/classes .build/generated/org/markboog/sky/R.java android/src/*.java
 jar cf .build/app.jar -C .build/classes .
 & "$tools/d8.bat" --min-api 26 --lib $platform --output .build/dex .build/app.jar .build/rhino.jar

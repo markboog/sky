@@ -33,7 +33,14 @@ public class Main extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
-        page.setWebChromeClient(new WebChromeClient());
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params) {
+                if (fileCallback!=null) fileCallback.onReceiveValue(null);
+                fileCallback=callback;
+                startActivityForResult(params.createIntent(),3);
+                return true;
+            }
+        });
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;
@@ -70,7 +77,50 @@ public class Main extends Activity {
         runOnUiThread(() -> { if (!isDestroyed()) page.evaluateJavascript(script,null); });
     }
 
+    private void readRedMoon() {
+        pool.execute(() -> {
+            try {
+                JSONObject state=CalendarData.redMoon(this,false);
+                int count=state.getInt("futureCount");
+                send("showRedMoon("+state.getInt("days")+","+(count>0)+")");
+                if (CalendarData.permitted(this)) android.util.Log.i("Sky","Future matches: "+count+", basis: "+(count>0?"entry":"projection"));
+            } catch (Exception e) { send("redMoon(new Date())"); }
+        });
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (page!=null && page.getUrl()!=null) readRedMoon();
+    }
+
+    private long weekStart;
+    private void readWeek() {
+        long start=weekStart;
+        pool.execute(() -> {
+            try {
+                String data=CalendarData.week(this,start).toString();
+                send("receiveWeek("+start+",JSON.parse("+JSONObject.quote(data)+"))");
+            } catch (Exception e) { send("receiveWeek("+start+",null)"); }
+        });
+    }
+
     public class Bridge {
+        @JavascriptInterface public void redMoon() { readRedMoon(); }
+        @JavascriptInterface public void week(long firstDay) {
+            runOnUiThread(() -> {
+                weekStart=firstDay;
+                if (CalendarData.permitted(Main.this)) readWeek();
+                else requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},2);
+            });
+        }
+        @JavascriptInterface public int alias(String title,boolean add) {
+            int count=CalendarData.changeAlias(Main.this,title,add);
+            readRedMoon();
+            return count;
+        }
+        @JavascriptInterface public boolean isAlias(String title) {
+            return CalendarData.aliases(Main.this).contains(title.trim().toLowerCase(java.util.Locale.ROOT));
+        }
         @JavascriptInterface public void fetch(String url, int id) {
             pool.execute(() -> {
                 String result;
@@ -106,8 +156,22 @@ public class Main extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
+        if (code==2) {
+            if (CalendarData.permitted(this)) { readWeek(); readRedMoon(); }
+            else send("receiveWeek("+weekStart+",null)");
+            return;
+        }
         if (code==1 && grants.length>0 && grants[0]==PackageManager.PERMISSION_GRANTED) getLocation();
         else send("located(null)");
+    }
+
+    private ValueCallback<android.net.Uri[]> fileCallback;
+    @Override protected void onActivityResult(int code,int result,android.content.Intent data) {
+        super.onActivityResult(code,result,data);
+        if (code==3 && fileCallback!=null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));
+            fileCallback=null;
+        }
     }
 
     private void getLocation() {

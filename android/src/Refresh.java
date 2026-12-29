@@ -31,6 +31,8 @@ public class Refresh extends JobService {
                     js.evaluateString(scope,asset(name),name,1,null);
                 String result = (String) js.evaluateString(scope,"JSON.stringify(sky("+place+",Date.now()))","calculate",1,null);
                 Widget.sky(this,place,result);
+                try { CalendarData.redMoon(this,true); }
+                catch (Exception ignored) {}
                 String url = Context.toString(scope.get("forecastUrl",scope));
                 JSONObject data = new JSONObject(Main.download(url+"&latitude="+coords[0]+"&longitude="+coords[1]));
                 Widget.weather(this,Double.parseDouble(coords[0]),Double.parseDouble(coords[1]),data.getJSONObject("current").toString());
