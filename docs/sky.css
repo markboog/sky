@@ -2,6 +2,9 @@
 :root {color-scheme:dark;font:16px system-ui,sans-serif;background:#0b1525;color:#edf4ff}
 body {margin:0;background:radial-gradient(ellipse at 70% 0,#263a5b,transparent 480px)}
 main {max-width:660px;margin:auto;padding:20px 16px 36px}
+#red-moon {margin-bottom:12px;color:#a0adc0;font-size:13px}
+#red-moon.rising {background:#720d1d;color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;
+  text-align:center;padding:22px 8px;border:2px solid #ff5665;border-radius:16px;box-shadow:0 4px 22px #b300293d}
 header,form,.weather,.row {display:flex;align-items:center;gap:10px}
 header {margin-bottom:12px}
 select,input,button {font:inherit;color:inherit;background:#243653;border:1px solid #435574;border-radius:14px;padding:11px}
