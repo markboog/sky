@@ -121,7 +121,10 @@ async function loadPasses(p) {
       row.className="row";
       const date=document.createElement("span");
       date.textContent=time(pass.start,true)+" · "+Math.round(pass.peak)+"° max";
-      row.append(label,date);
+      const name=document.createElement("span");
+      name.append(icon("satellite"),label);
+      timed(date,pass.start,pass.end);
+      row.append(name,date);
       box.append(row);
       watchRow(row,label,pass.start);
     }

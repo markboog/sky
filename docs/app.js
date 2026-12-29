@@ -15,6 +15,34 @@ function clock() {
   text('clock',time(Date.now())+' '+new Date().toLocaleTimeString('en-US',{timeZone:zone,timeZoneName:'short'}).split(' ').pop());
   text('date',new Date().toLocaleDateString('en-US',{timeZone:zone,weekday:'long',month:'long',day:'numeric'}));
 }
+function part(tag, value, name) {
+  const node=document.createElement(tag);
+  node.textContent=value;
+  if (name) node.className=name;
+  return node;
+}
+/** Colours a time by whether it is past, happening now or still to come. A single moment counts as now for ten minutes. */
+function timed(node, start, end=start+600000) {
+  if (!start) return node;
+  node.dataset.start=start;
+  node.dataset.end=end;
+  colorTime(node,Date.now());
+  return node;
+}
+function colorTime(node, now) {
+  const state=now>=node.dataset.end ? 'past' : now>=node.dataset.start ? 'now' : 'future';
+  if (node.dataset.when!==state) node.dataset.when=state;
+}
+setInterval(()=>{
+  const now=Date.now();
+  document.querySelectorAll('[data-start]').forEach(node=>colorTime(node,now));
+},1000);
+/** Weather saved by an older version has no day or night mark. */
+function isDay(mark, seconds) {
+  if (mark!==undefined) return mark===1;
+  const hour=Number(new Date(seconds*1000).toLocaleTimeString('en-US',{timeZone:zone,hour:'numeric',hourCycle:'h23'}));
+  return hour>=7 && hour<19;
+}
 function rows(id, data) {
   const box = el(id);
   box.replaceChildren();
@@ -63,42 +91,74 @@ function render(p, weather) {
   text('moon',s.phase+' · '+s.light+'% lit');
   rows('times',[['Sunrise',time(s.sunrise,true)],['Sunset',time(s.sunset,true)],
     ['Moonrise',time(s.moonrise,true)],['Moonset',time(s.moonset,true)]]);
+  ['sunrise','sunset','crescent','crescent'].forEach((name,i)=>{
+    const row=el('times').children[i];
+    row.firstChild.prepend(icon(name));
+    timed(row.lastChild,s[['sunrise','sunset','moonrise','moonset'][i]]);
+  });
   rows('planets',s.planets.map(v=>[v.body+' · '+v.direction,time(v.from)+' – '+time(v.until)]));
   s.planets.forEach((v,i)=>{
     const photo=document.createElement('img');
     photo.src=v.body+'.jpg';
     photo.alt='';
+    timed(el('planets').children[i].lastChild,v.from,v.until);
     el('planets').children[i].prepend(photo);
   });
   if (!s.planets.length) text('planets','No bright planets in the viewing window.');
 
   rows('events',s.events.map(v=>[v.name,time(v.time,true)]));
+  s.events.forEach((v,i)=>{
+    const row=el('events').children[i];
+    row.firstChild.prepend(icon('star'));
+    timed(row.lastChild,v.time);
+  });
   if (!s.events.length) text('events','No major moon or planetary events found.');
   if (typeof watchSky==='function') watchSky(s,p);
-  const c = weather?.current;
-  text('temp',c ? Math.round(c.temperature_2m)+'°F' : '—');
+  const c = weather?.current, days = weather?.daily;
+  const kind = c ? weatherIcon(c.weather_code,isDay(c.is_day,c.time)) : '';
+  document.querySelector('.hero').dataset.sky=kind;
+  el('now-icon').replaceChildren(...(kind ? [icon(kind)] : []));
+  text('temp',c ? Math.round(c.temperature_2m)+'°' : '—');
   text('conditions',c ? weatherCode(c.weather_code) : 'Weather unavailable');
-  text('stats',c ? 'Feels like '+Math.round(c.apparent_temperature)+'° · Wind '+Math.round(c.wind_speed_10m)+' mph · Humidity '+c.relative_humidity_2m+'% · Clouds '+c.cloud_cover+'%' : '');
+  text('range',days?.time?.length ? 'High '+Math.round(days.temperature_2m_max[0])+'° · Low '+Math.round(days.temperature_2m_min[0])+'°' : '');
+  el('stats').replaceChildren(...(c ? [['heat','Feels like',Math.round(c.apparent_temperature)+'°'],['wind','Wind',Math.round(c.wind_speed_10m)+' mph'],
+    ['drop','Humidity',c.relative_humidity_2m+'%'],['clouds','Clouds',c.cloud_cover+'%']] : []).map(([name,label,value])=>{
+    const words=part('div','');
+    words.append(part('small',label),part('b',value));
+    const tile=part('div','','tile');
+    tile.append(icon(name),words);
+    return tile;
+  }));
   text('updated', c ? 'Weather as of '+time(c.time*1000,true) : 'Sky calculated locally');
   el('hours').replaceChildren();
-  rows('week', (weather?.daily?.time || []).map((t,i)=>{
-    const d=weather.daily;
-    const day=new Date(t*1000).toLocaleDateString('en-US',{timeZone:zone,weekday:'short'});
-    return [day+' · '+weatherCode(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°'];
+  const low=Math.min(...(days?.temperature_2m_min || [])), high=Math.max(...(days?.temperature_2m_max || []));
+  el('week').replaceChildren(...(days?.time || []).map((t,i)=>{
+    const min=days.temperature_2m_min[i], max=days.temperature_2m_max[i], wet=days.precipitation_probability_max?.[i];
+    const row=part('div','','day'), name=part('div',''), bar=part('div','','bar'), fill=part('i','');
+    name.append(part('b',i ? new Date(t*1000).toLocaleDateString('en-US',{timeZone:zone,weekday:'short'}) : 'Today'),part('small',weatherCode(days.weather_code[i])));
+    fill.style.left=(min-low)/((high-low)||1)*100+'%';
+    fill.style.right=(high-max)/((high-low)||1)*100+'%';
+    bar.append(fill);
+    row.append(name,icon(weatherIcon(days.weather_code[i])),part('span',wet>=10 ? wet+'%' : '','wet'),part('span',Math.round(min)+'°','low'),bar,part('b',Math.round(max)+'°'));
+    return row;
   }));
   if (!weather?.hourly) return;
   const h = weather.hourly;
-  const start = Math.max(0,h.time.findIndex(t=>t*1000>=Date.now()));
+  const start = Math.max(0,h.time.findIndex(t=>(t+3600)*1000>Date.now()));
   h.time.slice(start,start+24).forEach((t,index)=>{
     const i = index+start;
     const item = document.createElement('div');
     item.className = 'hour';
-    item.append(time(t*1000));
+    item.append(timed(part('span',index ? time(t*1000).replace(':00','') : 'Now'),t*1000,(t+3600)*1000),icon(weatherIcon(h.weather_code[i],isDay(h.is_day?.[i],t))));
     const temp = document.createElement('strong');
     temp.textContent = Math.round(h.temperature_2m[i])+'°';
-    const details = document.createElement('small');
-    details.textContent = weatherCode(h.weather_code[i])+' · '+(h.precipitation_probability[i] ?? '—')+'% rain/snow';
-    item.append(temp,details);
+    const wet=h.precipitation_probability[i];
+    const chance=part('span',wet>=10 ? wet+'%' : '','wet');
+    if (wet>=10) chance.prepend(icon('drop'));
+    item.title=weatherCode(h.weather_code[i])+(wet==null ? '' : ', '+wet+'% chance of rain or snow');
+    item.setAttribute('role','img');
+    item.setAttribute('aria-label',time(t*1000,true)+', '+temp.textContent+', '+item.title);
+    item.append(temp,chance);
     el('hours').append(item);
   });
 }
@@ -150,6 +210,7 @@ function save() {
   el('rename').disabled=false;
   el('remove').disabled=false;
   el('manage').hidden = true;
+  document.body.classList.remove('empty');
   refresh();
 }
 function add(p) {
@@ -209,6 +270,7 @@ else {
   el('places').disabled=true;
   el('rename').disabled=true;
   el('remove').disabled=true;
+  document.body.classList.add('empty');
   text('status','Search for a city or use your location to start.');
 }
 setInterval(clock,1000);

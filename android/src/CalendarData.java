@@ -15,7 +15,7 @@ import org.mozilla.javascript.Scriptable;
 
 final class CalendarData {
     private static final String[] COLUMNS = {Instances.BEGIN,Instances.END,Instances.ALL_DAY,
-        Instances.TITLE,Instances.CALENDAR_DISPLAY_NAME,Instances.STATUS};
+        Instances.TITLE,Instances.CALENDAR_DISPLAY_NAME,Instances.STATUS,Instances.CALENDAR_ID};
 
     static boolean permitted(Context c) {
         return c.checkSelfPermission(Manifest.permission.READ_CALENDAR)==PackageManager.PERMISSION_GRANTED;
@@ -69,10 +69,11 @@ final class CalendarData {
         LocalDate start=LocalDate.ofEpochDay(firstDay);
         LocalDate end=start.plusDays(7);
         Set<String> aliases=aliases(c);
+        Set<Long> hidden=Calendars.hidden(c);
         try (Cursor row=instances(c,start,end)) {
             if (row==null) throw new IllegalStateException();
             while (row.moveToNext()) {
-                if (row.getInt(5)==Events.STATUS_CANCELED || matches(row,aliases)) continue;
+                if (row.getInt(5)==Events.STATUS_CANCELED || hidden.contains(row.getLong(6)) || matches(row,aliases)) continue;
                 boolean allDay=row.getInt(2)==1;
                 long begin=row.getLong(0),finish=row.getLong(1);
                 if (allDay) {
@@ -90,11 +91,12 @@ final class CalendarData {
 
     static synchronized JSONObject redMoon(Context c,boolean background) throws Exception {
         LocalDate today=LocalDate.now();
-        Set<Long> days=new TreeSet<>();
+        LocalDate from=today.minusYears(3),to=today.plusMonths(6).plusDays(1);
+        Set<Long> days=Feed.days(c,from.toEpochDay(),to.toEpochDay());
+        boolean known=permitted(c) || !days.isEmpty();
         SharedPreferences prefs=store(c);
         if (permitted(c)) {
             Set<String> aliases=aliases(c);
-            LocalDate from=today.minusYears(3),to=today.plusMonths(6).plusDays(1);
             try (Cursor row=instances(c,from,to)) {
                 if (row==null) throw new IllegalStateException();
                 while (row.moveToNext()) {
@@ -103,7 +105,7 @@ final class CalendarData {
                     if (!start.isBefore(from) && start.isBefore(to)) days.add(start.toEpochDay());
                 }
             }
-        } else if (background && prefs.contains("state")) {
+        } else if (!known && background && prefs.contains("state")) {
             JSONObject state=new JSONObject(prefs.getString("state","{}"));
             long target=state.getLong("target");
             if (target>=today.toEpochDay()) {
@@ -121,7 +123,7 @@ final class CalendarData {
             }
             String expr="JSON.stringify(redMoonState("+today.toEpochDay()+","+new JSONArray(days)+"))";
             JSONObject state=new JSONObject(js.evaluateString(scope,expr,"state",1,null).toString());
-            if (permitted(c)) prefs.edit().putString("state",state.toString()).putLong("computed",today.toEpochDay()).apply();
+            if (known) prefs.edit().putString("state",state.toString()).putLong("computed",today.toEpochDay()).apply();
             return state;
         } finally { org.mozilla.javascript.Context.exit(); }
     }

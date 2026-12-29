@@ -103,10 +103,52 @@ public class Main extends Activity {
 
     @Override public void onResume() {
         super.onResume();
-        if (page!=null && page.getUrl()!=null) readRedMoon();
+        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); }
     }
 
-    private long weekStart;
+    /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
+    private void keepCalendars() {
+        pool.execute(() -> {
+            int repaired=0;
+            try { repaired=Calendars.repair(this); }
+            catch (RuntimeException e) { android.util.Log.w("Sky","Calendars: "+e.getClass().getSimpleName()); }
+            if (repaired>0) android.util.Log.i("Sky","Calendars turned back on: "+repaired);
+            sendCalendars(repaired);
+        });
+    }
+    private void sendCalendars(int repaired) {
+        try { send("receiveCalendars(JSON.parse("+JSONObject.quote(Calendars.state(this,repaired).toString())+"))"); }
+        catch (org.json.JSONException | RuntimeException e) { android.util.Log.w("Sky","Calendars: "+e.getClass().getSimpleName()); }
+    }
+
+    private volatile long weekStart;
+    // Events arrive some time after a calendar is turned on, so the open week is read again when the phone's calendar changes.
+    private final android.os.Handler later=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable reread=() -> { if (weekStart!=0 && CalendarData.permitted(this)) { readWeek(); readRedMoon(); } };
+    private final android.database.ContentObserver changes=new android.database.ContentObserver(later) {
+        @Override public void onChange(boolean self) {
+            later.removeCallbacks(reread);
+            later.postDelayed(reread,1000);
+        }
+    };
+    private boolean watching;
+    private void watch() {
+        if (watching || !CalendarData.permitted(this)) return;
+        getContentResolver().registerContentObserver(android.provider.CalendarContract.CONTENT_URI,true,changes);
+        watching=true;
+    }
+    @Override protected void onStart() { super.onStart(); watch(); }
+    @Override protected void onStop() {
+        if (watching) getContentResolver().unregisterContentObserver(changes);
+        watching=false;
+        later.removeCallbacks(reread);
+        super.onStop();
+    }
+    private void askCalendars() {
+        android.util.Log.i("Sky","Asking to keep calendars on");
+        requestPermissions(new String[]{Manifest.permission.READ_CALENDAR,Manifest.permission.WRITE_CALENDAR},2);
+    }
+
     private void readWeek() {
         long start=weekStart;
         pool.execute(() -> {
@@ -117,7 +159,59 @@ public class Main extends Activity {
         });
     }
 
+    private void sendFeed(String problem) {
+        try { send("receiveFeed(JSON.parse("+JSONObject.quote(Feed.state(this,problem).toString())+"))"); }
+        catch (org.json.JSONException e) { android.util.Log.w("Sky","Subscription: "+e.getClass().getSimpleName()); }
+    }
+    private void readFeed() {
+        pool.execute(() -> {
+            sendFeed(null);
+            if (!Feed.stale(this)) return;
+            String problem=null;
+            try { Feed.refresh(this); }
+            catch (IOException e) { problem="Could not update the subscription."; }
+            sendFeed(problem);
+        });
+    }
+    private void changeFeed(String pasted) {
+        pool.execute(() -> {
+            String problem=null;
+            try {
+                if (pasted==null) Feed.remove(this);
+                else Feed.save(this,pasted);
+            } catch (IOException e) { problem="That link did not return a calendar. Nothing was changed."; }
+            sendFeed(problem);
+        });
+    }
+    /** A native box, so the link never enters the web page. */
+    private void askFeed() {
+        android.widget.EditText field=new android.widget.EditText(this);
+        field.setHint("https://…");
+        field.setSingleLine();
+        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        android.widget.FrameLayout box=new android.widget.FrameLayout(this);
+        int pad=Math.round(20*getResources().getDisplayMetrics().density);
+        box.setPadding(pad,0,pad,0);
+        box.addView(field);
+        android.app.AlertDialog.Builder dialog=new android.app.AlertDialog.Builder(this)
+            .setTitle("iCal subscription")
+            .setMessage(Feed.saved(this)?"A subscription is saved. Paste a link to replace it, or remove it.":"Paste the calendar's iCal link. Sky saves it only on this phone.")
+            .setView(box)
+            .setPositiveButton("Save",(d,which) -> { send("feedChecking()"); changeFeed(field.getText().toString()); })
+            .setNegativeButton("Cancel",null);
+        if (Feed.saved(this)) dialog.setNeutralButton("Remove",(d,which) -> changeFeed(null));
+        feedDialog=dialog.show();
+    }
+    private android.app.AlertDialog feedDialog;
+
     public class Bridge {
+        @JavascriptInterface public void feed() { readFeed(); }
+        @JavascriptInterface public void feedSettings() { runOnUiThread(() -> { if (!isFinishing()) askFeed(); }); }
+        @JavascriptInterface public void feedDays(String days) {
+            try { if (Feed.keepDays(Main.this,new org.json.JSONArray(days))) readRedMoon(); }
+            catch (org.json.JSONException e) { android.util.Log.w("Sky","Subscription: "+e.getClass().getSimpleName()); }
+        }
         @JavascriptInterface public void orbits(String group,int id) {
             if (!"ISS".equals(group) && !"Starlink".equals(group)) return;
             String query="ISS".equals(group)?"CATNR=25544":"GROUP=starlink";
@@ -141,7 +235,21 @@ public class Main extends Activity {
             runOnUiThread(() -> {
                 weekStart=firstDay;
                 if (CalendarData.permitted(Main.this)) readWeek();
-                else requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},2);
+                // Ask once without being told to; after that, the button at the top of the calendar asks.
+                android.content.SharedPreferences asked=getSharedPreferences("asked",MODE_PRIVATE);
+                boolean first=!Calendars.writable(Main.this) && !asked.getBoolean("calendars",false);
+                if (first) asked.edit().putBoolean("calendars",true).apply();
+                if (first || !CalendarData.permitted(Main.this)) askCalendars();
+            });
+        }
+        @JavascriptInterface public void calendars() { keepCalendars(); }
+        @JavascriptInterface public void allowCalendars() { runOnUiThread(Main.this::askCalendars); }
+        @JavascriptInterface public void keepCalendar(double id,boolean on) {
+            pool.execute(() -> {
+                try { Calendars.choose(Main.this,(long)id,on); }
+                catch (RuntimeException e) { android.util.Log.w("Sky","Calendars: "+e.getClass().getSimpleName()); }
+                sendCalendars(0);
+                if (weekStart!=0) readWeek();
             });
         }
         @JavascriptInterface public int alias(String title,boolean add) {
@@ -196,6 +304,8 @@ public class Main extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         if (code==4) { finishReminder(); return; }
         if (code==2) {
+            watch();
+            keepCalendars();
             if (CalendarData.permitted(this)) { readWeek(); readRedMoon(); }
             else send("receiveWeek("+weekStart+",null)");
             return;
@@ -230,6 +340,7 @@ public class Main extends Activity {
 
     @Override protected void onDestroy() {
         if (locationRequest!=null) locationRequest.cancel();
+        if (feedDialog!=null) feedDialog.dismiss();
         pool.shutdownNow();
         page.destroy();
         super.onDestroy();

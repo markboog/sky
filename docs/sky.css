@@ -1,73 +1,148 @@
 * {box-sizing:border-box}
-:root {color-scheme:dark;font:16px system-ui,sans-serif;background:#0b1525;color:#edf4ff}
-body {margin:0;background:radial-gradient(ellipse at 70% 0,#263a5b,transparent 480px)}
-main {max-width:660px;margin:auto;padding:20px 16px 92px}
-#jump {position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:3}
-#jump-toggle {background:#d6e6ff;color:#122541;font-weight:600;box-shadow:0 3px 16px #0006}
-#jump-list {position:absolute;right:0;bottom:56px;width:220px;background:#20334e;border-radius:16px;padding:8px;box-shadow:0 4px 20px #0008}
-#jump-list button {display:block;text-align:left;width:100%;border:0;padding:9px}
-#reminder {width:min(92vw,440px);border:1px solid #526783;border-radius:20px;background:#162841;color:inherit;padding:20px}
-#reminder::backdrop {background:#081426bb}
-#reminder-time,#reminder-status {margin:12px 0;color:#c0d5ef}
-.watch {font-size:13px;color:#cbe2ff;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px}
-.watch button {font-size:13px;padding:6px 10px}
-section {scroll-margin-top:16px}
-#red-moon {margin-bottom:12px;color:#a0adc0;font-size:13px}
-.red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:4px}
-#red-moon.rising .red-moon-date {font-size:16px;font-weight:600;color:#ffe1e5;margin-top:8px}
-#red-moon.rising {background:#720d1d;color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;
-  text-align:center;padding:22px 8px;border:2px solid #ff5665;border-radius:16px;box-shadow:0 4px 22px #b300293d}
-header,form,.weather,.row {display:flex;align-items:center;gap:10px}
-header {margin-bottom:12px}
-select,input,button {font:inherit;color:inherit;background:#243653;border:1px solid #435574;border-radius:14px;padding:11px}
+[hidden] {display:none !important}
+:root {color-scheme:dark;font:16px/1.4 system-ui,"Google Sans",Roboto,sans-serif;background:#0b1525;color:#f1f6ff;
+  --soft:#b6c8e2;--card:#16253cd9;--line:#ffffff14;--fill:#ffffff14;--accent:#8fc4ff;--gold:#ffd27a;-webkit-tap-highlight-color:transparent}
+body {margin:0;min-height:100vh;background:linear-gradient(#1a2c4b,#0b1525 440px) no-repeat #0b1525}
+main {max-width:660px;margin:auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom))}
+.icon {width:1.25em;height:1.25em;flex-shrink:0;vertical-align:-.25em}
+small,footer {font-size:13px;line-height:1.5;color:var(--soft)}
+a {color:var(--accent)}
+
+/* Controls */
+select,input,button {font:inherit;color:inherit;border:0;border-radius:16px;padding:12px 14px;background:var(--fill)}
 select,input {min-width:0;flex:1}
-button {cursor:pointer}
-header button {width:46px;font-size:21px;padding:8px}
-section {background:#17263d;border:1px solid #30425a;padding:18px;border-radius:21px;margin:12px 0}
-.hero {background:linear-gradient(145deg,#263f62,#1e2a45)}
-#clock {font-size:clamp(21px,6.9vw,32px);font-weight:600;font-variant-numeric:tabular-nums}
-.clock-row,.calendar-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#calendar-open {font-size:14px;padding:8px 10px}
-#agenda {color:inherit;background:#101c30;border:1px solid #435574;border-radius:22px;
-  width:min(94vw,620px);max-height:90dvh;padding:16px}
-#agenda::backdrop {background:#051020c9}
-#agenda header {position:sticky;top:-16px;background:#101c30;padding:12px 0;gap:6px}
-#week-title {margin:0;flex:1;text-align:center;font-size:16px}
-#agenda header button {width:36px;flex-shrink:0}
-#week-events h3 {font-size:16px;color:#ffda9a;margin:16px 0 8px}
-#week-events article {padding:10px 12px;background:#223653;margin:6px 0;border-radius:12px;overflow-wrap:anywhere}
-#week-events article small {display:block}
-#calendar-status {color:#ccd9ee;font-size:14px}
-.calendar-actions {justify-content:flex-start;margin-top:18px}
-.calendar-actions button {font-size:14px}
-#date,footer,small,#stats,#updated {color:#bccde4}
-.weather {margin:18px 0 10px;gap:18px}
-#temp {font-size:58px;letter-spacing:-3px;font-weight:500}
-#conditions,#moon {font-size:20px}
-#stats {line-height:1.6}
-h2 {font-size:18px;margin:0 0 14px;color:#ffd99a}
-#hours {display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x proximity}
-.hour {min-width:85px;text-align:center;scroll-snap-align:start;font-size:14px}
-.hour strong {display:block;font-size:22px;margin:8px 0}
-.hour small {display:block;margin-top:6px}
-.row {justify-content:space-between;padding:12px 0;border-bottom:1px solid #31435a}
-.row:last-child {border:0}
-.row span:last-child {text-align:right;color:#c7ddfa}
-#status {color:#ffdb9d}
-#results button {display:block;width:100%;text-align:left;margin:8px 0}
-#manage button {margin-top:6px}
-footer,small {font-size:13px;line-height:1.5}
-footer {padding:10px}
-#moon {margin:0}
-.lunar {display:flex;align-items:center;gap:18px;margin-bottom:12px}
-#disk {width:82px;height:82px;filter:drop-shadow(0 0 12px #adc9f538)}
-#planets .row {display:grid;grid-template-columns:62px 1fr auto;gap:10px;font-size:15px}
-#planets img {width:62px;height:62px;object-fit:contain;border-radius:50%;background:black}
+input::placeholder {color:#9db0cc}
+button {cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s}
+button:active {transform:scale(.96);background:#ffffff2b}
+button:disabled {opacity:.45}
+:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.round {width:48px;height:48px;padding:0;border-radius:50%;flex-shrink:0;font-size:19px}
+.main {background:var(--accent);color:#0c2038}
+.main:active {background:#b5d9ff}
+.actions,.calendar-actions {display:flex;flex-wrap:wrap;gap:8px}
+.actions button,.calendar-actions button {font-size:14px;padding:10px 14px}
+header,form {display:flex;align-items:center;gap:10px}
+header {margin-bottom:14px}
+.picker {position:relative;flex:1;min-width:0;display:flex;align-items:center;background:var(--fill);border-radius:24px;padding-left:16px;color:var(--accent)}
+.picker select {appearance:none;background:none;height:48px;padding:0 40px 0 10px;font-weight:600;color:#f1f6ff;text-overflow:ellipsis}
+.picker select option {background:#1b2d49}
+.picker::after {content:"";position:absolute;right:18px;border:6px solid transparent;border-top:8px solid var(--soft);transform:translateY(4px);pointer-events:none}
+
+/* Cards */
+section {background:var(--card);border:1px solid var(--line);padding:18px;border-radius:26px;margin:14px 0;animation:arrive .25s ease-out}
+@keyframes arrive {from {opacity:0;transform:translateY(8px)}}
+h2 {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;margin:0 0 14px;color:var(--gold)}
+.row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+.row:first-child {border:0}
+.row .icon {margin-right:10px;color:var(--gold);font-size:18px}
+.row span:last-child {text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+.empty main > [data-tab] {display:none}
+#status:not(:empty) {color:var(--gold);padding:2px 6px 0;font-size:14px}
+#search {margin-bottom:12px}
+#results button {display:flex;justify-content:flex-start;text-align:left;width:100%;margin:8px 0;font-weight:500}
+#results:not(:empty) {margin-bottom:12px}
+
+/* Weather now */
+.hero {border:0;padding:22px;overflow:hidden;background:linear-gradient(155deg,#3f6496,#223a60);box-shadow:0 14px 34px #0005}
+.hero[data-sky=sun] {background:linear-gradient(155deg,#2f86dc,#1c4f93)}
+.hero[data-sky=partlySun] {background:linear-gradient(155deg,#3b7fc4,#2a4f80)}
+.hero[data-sky=moon],.hero[data-sky=partlyMoon] {background:linear-gradient(155deg,#34407f,#161f45)}
+.hero[data-sky=cloud],.hero[data-sky=fog] {background:linear-gradient(155deg,#55687f,#2c3b50)}
+.hero[data-sky=drizzle],.hero[data-sky=rain],.hero[data-sky=sleet] {background:linear-gradient(155deg,#3d5d82,#1c3049)}
+.hero[data-sky=snow] {background:linear-gradient(155deg,#5b7fa8,#334f74)}
+.hero[data-sky=storm] {background:linear-gradient(155deg,#4b4a73,#1e2038)}
+.now {display:flex;justify-content:space-between;align-items:flex-start;min-height:92px}
+#date {font-weight:600}
+#clock {color:#dce9fb;font-variant-numeric:tabular-nums}
+#now-icon .icon {width:128px;height:128px;margin:-10px -8px -40px 0;filter:drop-shadow(0 8px 14px #0004)}
+#temp {display:block;font-size:92px;line-height:1;font-weight:600;letter-spacing:-5px}
+#conditions {font-size:22px;font-weight:600;margin-top:6px}
+#range {color:#dce9fb}
+#stats {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.tile {display:flex;align-items:center;gap:12px;background:#ffffff1c;border-radius:18px;padding:11px 14px}
+.tile .icon {font-size:21px;color:#d3e7ff}
+.tile small {display:block;color:#dce9fb;line-height:1.3}
+.tile b {font-size:17px}
+
+/* Forecast */
+#hours {display:flex;overflow-x:auto;gap:8px;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:18px}
+#hours::-webkit-scrollbar {display:none}
+.hour {flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:20px;background:#ffffff0d;font-size:13px;scroll-snap-align:start;white-space:nowrap}
+.hour:first-child {background:#8fc4ff30}
+.hour .art {width:42px;height:42px}
+.hour strong {font-size:19px}
+.wet {color:#7cc2ff;font-size:12px;font-weight:650;min-height:17px}
+.wet .icon {font-size:10px;vertical-align:-.15em;margin-right:2px}
+.day {display:grid;grid-template-columns:minmax(74px,1.3fr) 38px 36px 34px minmax(40px,1fr) 34px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.day:first-child {border:0}
+.day small {display:block;line-height:1.25}
+.day .art {width:38px;height:38px}
+.day .low {color:var(--soft);text-align:right}
+.bar {height:6px;border-radius:3px;background:#ffffff17;position:relative}
+.bar i {position:absolute;top:0;bottom:0;min-width:6px;border-radius:3px;background:linear-gradient(90deg,#6db8ff,#ffc95c)}
+
+/* Sky */
+.lunar {display:flex;align-items:center;gap:20px;margin-bottom:10px}
+#disk {width:104px;height:104px;filter:drop-shadow(0 0 18px #cfe0ff50)}
+#moon {font-size:21px;font-weight:600}
+#planets .row {display:grid;grid-template-columns:62px 1fr auto;gap:14px}
+#planets img {width:62px;height:62px;object-fit:contain;border-radius:50%;background:#000}
 #planets .row span:last-child {font-size:14px}
-#pin {margin-bottom:12px;width:100%}
-a {color:#c8dcff}
+.watch {font-size:13px;color:#cbe2ff;display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-2px 0 12px;font-variant-numeric:tabular-nums}
+.watch button {font-size:13px;padding:8px 13px;border-radius:20px;color:#cde4ff;background:#8fc4ff26;gap:6px}
+#red-moon {margin-bottom:12px;padding:0 6px;color:#a9b8d0;font-size:13px}
+.red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:2px}
+#red-moon.rising {background:linear-gradient(155deg,#9c1429,#5c0815);color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;text-align:center;padding:22px 10px;border-radius:26px;box-shadow:0 10px 30px #b3002950}
+#red-moon.rising .red-moon-date {font-size:16px;font-weight:600;color:#ffe1e5;margin-top:8px}
+footer {padding:6px 10px}
+summary {cursor:pointer;font-weight:600;padding:10px 0}
+
+/* Tab bar */
+#tabs {position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#12203af5;border-top:1px solid var(--line);box-shadow:0 -8px 24px #0005}
+#tabs button {flex:1;max-width:150px;flex-direction:column;gap:3px;padding:6px 2px;font-size:12px;border-radius:18px;background:none;color:#a5b8d4}
+#tabs .icon {width:60px;height:30px;padding:3px 0;border-radius:15px}
+#tabs [aria-current] {color:#fff}
+#tabs [aria-current] .icon {background:#8fc4ff38;color:#b9dbff}
+
+/* Dialogs */
+dialog {color:inherit;background:#13213a;border:1px solid var(--line);border-radius:28px;box-shadow:0 20px 60px #000a}
+dialog::backdrop {background:#050d1acc}
+#reminder {width:min(92vw,440px);padding:22px}
+#reminder-time,#reminder-status {margin:12px 0;color:#c0d5ef}
+#reminder .calendar-actions {margin-top:18px}
+#agenda {width:min(94vw,620px);max-height:92dvh;padding:0 16px 18px}
+#agenda header {position:sticky;top:0;z-index:1;background:#13213a;padding:14px 0 10px;gap:8px;margin:0}
+#agenda .round {width:42px;height:42px;font-size:17px}
+#week-title {display:block;margin:0;flex:1;text-align:center;font-size:17px;color:#fff}
+#week-events h3 {font-size:14px;color:var(--gold);margin:18px 0 8px}
+#week-events article {padding:12px 14px;background:#ffffff12;border-left:4px solid var(--accent);margin:8px 0;border-radius:14px;overflow-wrap:anywhere;font-weight:600}
+#week-events article small {display:block;font-weight:400}
+#calendar-status:not(:empty) {color:#ccd9ee;font-size:14px;padding:4px 0}
+#allow-calendars {width:100%;margin:6px 0}
+#agenda .calendar-actions {margin:20px 0 8px}
+#agenda details {border-top:1px solid var(--line);margin-top:8px}
+#calendar-list label {display:flex;align-items:center;gap:12px;padding:10px 0}
+#calendar-list input {flex:none;width:22px;height:22px;padding:0;margin:0;accent-color:var(--accent)}
+#calendar-list small {margin-left:auto;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+/* Times: dimmed when past, green now, blue when still to come */
+:root {--past:#8494ae;--now:#6ff2ac;--future:#9dcfff}
+.row span[data-when=past],.hour [data-when=past],#week-events h3[data-when=past] {color:var(--past)}
+.row span[data-when=now],.hour [data-when=now],#week-events h3[data-when=now] {color:var(--now);font-weight:700}
+.row span[data-when=future],.hour [data-when=future],#week-events h3[data-when=future] {color:var(--future)}
+.row span[data-when=now]::before {content:"Now · "}
+#clock {color:var(--now);font-weight:650}
+#week-events article[data-when=past] {color:#a3b1c8;background:#ffffff09;border-color:#5d6c86}
+#week-events article[data-when=past] small {color:var(--past)}
+#week-events article[data-when=now] {background:#6ff2ac1f;border-color:var(--now)}
+#week-events article[data-when=now] small {color:var(--now);font-weight:650}
+#week-events article[data-when=now] small::before {content:"Now · "}
+#week-events article[data-when=future] small {color:var(--future)}
 @media(max-width:365px) {
-  #planets .row {grid-template-columns:50px 1fr;gap:4px 10px}
+  #temp {font-size:76px}
+  #planets .row {grid-template-columns:50px 1fr;gap:4px 12px}
   #planets img {width:50px;height:50px;grid-row:span 2}
   #planets .row span:last-child {text-align:left}
+  .day {grid-template-columns:minmax(66px,1fr) 34px 32px 32px 34px}
+  .bar {display:none}
 }
+@media(prefers-reduced-motion:reduce) {* {animation:none !important;transition:none !important}}

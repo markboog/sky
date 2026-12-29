@@ -1,20 +1,13 @@
-const jumpList=el("jump-list");
-function toggleJump(open) {
-  jumpList.hidden=!open;
-  el("jump-toggle").setAttribute("aria-expanded",String(open));
+function showTab(name) {
+  for (const section of document.querySelectorAll("main > [data-tab]")) section.hidden=section.dataset.tab!==name;
+  for (const button of document.querySelectorAll("#tabs [data-show]")) {
+    if (button.dataset.show===name) button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  }
+  window.scrollTo(0,0);
 }
-el("jump-toggle").onclick=()=>toggleJump(jumpList.hidden);
-document.addEventListener("click",e=>{if (!el("jump").contains(e.target)) toggleJump(false);});
-for (const section of document.querySelectorAll("main > section:not(#manage)")) {
-  const button=document.createElement("button");
-  button.textContent=section.querySelector("h2")?.textContent || "Weather";
-  button.onclick=()=>{toggleJump(false);section.scrollIntoView({behavior:"smooth"});};
-  jumpList.append(button);
-}
-const calendarLink=document.createElement("button");
-calendarLink.textContent="Calendar";
-calendarLink.onclick=()=>{toggleJump(false);el("calendar-open").click();};
-jumpList.append(calendarLink);
+for (const button of document.querySelectorAll("#tabs [data-show]")) button.onclick=()=>showTab(button.dataset.show);
+showTab("weather");
 
 let selectedWatch;
 function watchRow(row,name,when) {
@@ -24,7 +17,7 @@ function watchRow(row,name,when) {
   const timer=document.createElement("span");
   timer.dataset.when=when;
   const button=document.createElement("button");
-  button.textContent="Remind me";
+  button.append(icon("bell"),"Remind me");
   button.onclick=()=>{
     selectedWatch={name,when};
     text("reminder-title",name);
