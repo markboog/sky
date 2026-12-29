@@ -26,3 +26,7 @@ The Android app shows the phone's calendars. Google Calendar can show a calendar
 The web files are in docs. The bundled Astronomy Engine browser script is from the pinned npm package and retains its MIT license. For Android, extract Microsoft JDK 17.0.18+8, Android platform 35 revision 2, and Windows build tools 35.0.0 into .build. Place Mozilla Rhino 1.7.15 at .build/rhino.jar. Run pwsh -File build.ps1. Run node --test tests/calendar.test.js tests/pages.test.js to check the pages; tests/DownloadTest.java checks the subscription download against a local secure server, and tests/WebTest.java checks which addresses the reading list may contact. The script produces a locally signed APK at .build/sky.apk. Keep the development keystore private for future updates.
 
 Weather and geocoding by [Open-Meteo](https://open-meteo.com/). Sky positions by [Astronomy Engine](https://github.com/cosinekitty/astronomy).
+
+## Development tools
+
+The JetBrains educational pack is available through 2027-02-17. Renew before it expires. Use Rider for Qu'ikn, DataGrip for databases, and WebStorm for web work.
