@@ -109,6 +109,7 @@ function showMarkets() {
     }
     return card;
   }));
+  if (typeof applyCollapsible==="function") applyCollapsible(list);
 }
 async function loadMarkets() {
   if (!native) { text("market-note","Live prices only work in the Android app, because the price service does not allow websites to read it."); return; }

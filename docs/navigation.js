@@ -12,6 +12,7 @@ function showTab(name) {
   if (name==="today") loadHistory();
   if (name==="sky") { renderAlerts(); if (native?.alerts) native.alerts(); if (lastRender?.p) loadHappenings(lastRender.p); ensureSolar(); }
   else if (typeof stopSolarPlay==="function") stopSolarPlay();
+  if (typeof updateFoldBar==="function") updateFoldBar();
   if (name==="markets") loadMarkets();
   if (name==="reading") loadReading();
   window.scrollTo(0,0);
@@ -83,6 +84,8 @@ function reminderStatus(ok) {
   text("reminder-status",ok?"Reminder set. Android may delay delivery.":"Allow notifications to use reminders.");
 }
 readingStart();
+initFoldBar();
+applyCollapsible();
 start();
 showTab(["today","weather","sky","markets","reading"].find(name=>name===localStorage.getItem("tab")) || "today");
 document.addEventListener("visibilitychange",()=>{if (!document.hidden) { showGlance(); loadHistory(); if (!el("market-page").hidden) loadMarkets(); }});

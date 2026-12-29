@@ -37,6 +37,7 @@ function showAgenda() {
   const box=el("today-events");
   // Only on the Today page: other pages must not show what is on the calendar.
   el("today-calendar").hidden=!todayItems || document.querySelector("#tabs [aria-current]")?.dataset.show!=="today";
+  if (typeof updateFoldBar==="function") updateFoldBar();
   if (!todayItems) return;
   box.replaceChildren(...todayItems.map(e=>{
     const row=part("div","","row");

@@ -95,3 +95,10 @@ test("solar system model finds real Earth lineups and planet-planet alignments",
   const act=box.active(jupPos);
   assert.ok(act.lines.some(l=>l.kind==="earth" && l.bodies.includes("Jupiter") && l.diff<0.5));
 });
+test("collapsible section keys stay stable regardless of dynamic heading pills",()=>{
+  const code=source("collapse.js"), box=vm.createContext({localStorage:{getItem:()=>null,setItem:()=>{}}});
+  vm.runInContext(code.slice(0,code.indexOf("function setSectionFolded"))+";this.sectionKey=sectionKey",box);
+  assert.equal(box.sectionKey("solar","sky","Solar system & alignments"),"solar");
+  assert.equal(box.sectionKey("","markets","Americas"),"markets:americas");
+  assert.equal(box.sectionKey("","sky","Moon & sun"),"sky:moon-sun");
+});
