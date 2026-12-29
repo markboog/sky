@@ -21,12 +21,23 @@ public class Main extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         page = new WebView(this);
-        setContentView(page);
-        page.setOnApplyWindowInsetsListener((view,insets) -> {
-            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets;
-        });
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xff101c30);
+        root.addView(page, new android.widget.FrameLayout.LayoutParams(-1,-1));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            root.setOnApplyWindowInsetsListener((view,insets) -> {
+                int bars = android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout();
+                android.graphics.Insets safe = insets.getInsetsIgnoringVisibility(bars);
+                int keyboard = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                view.setPadding(safe.left,safe.top,safe.right,Math.max(safe.bottom,keyboard));
+                return android.view.WindowInsets.CONSUMED;
+            });
+        } else {
+            root.setFitsSystemWindows(true);
+        }
+        setContentView(root);
+        root.requestApplyInsets();
         WebSettings settings = page.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
