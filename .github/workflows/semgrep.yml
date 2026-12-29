@@ -1,0 +1,52 @@
+name: Semgrep CE SAST
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: "30 14 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semgrep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Semgrep CE (pinned)
+        run: python3 -m pip install --disable-pip-version-check semgrep==1.190.0
+
+      - name: Run Semgrep CE (JavaScript, Java, OWASP Top 10, Security Audit, Secrets — blocking)
+        run: |
+          semgrep scan \
+            --config p/javascript \
+            --config p/java \
+            --config p/owasp-top-ten \
+            --config p/security-audit \
+            --config p/secrets \
+            --error \
+            --sarif \
+            --output semgrep.sarif \
+            docs android/src .github
+
+      - name: Upload Semgrep SARIF artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-report
+          if-no-files-found: ignore
+          retention-days: 7
+          path: semgrep.sarif
