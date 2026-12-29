@@ -70,6 +70,11 @@ function showWeek() {
     seen.add(key);
     return true;
   });
+  const today=dayNumber(new Date());
+  if (weekDay===today && typeof showAgenda==="function") {
+    todayItems=items.filter(e=>e.start<midnight(today+1) && (e.end>midnight(today) || e.start>=midnight(today)));
+    showAgenda();
+  }
   const view=el("week-events");
   view.replaceChildren();
   const fmt = new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit"});
@@ -78,6 +83,7 @@ function showWeek() {
     const day=document.createElement("h3");
     day.textContent=new Date(from).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
     timed(day,from,to);
+    if (weekDay+i===today) day.className="today";
     view.append(day);
     const daily=items.filter(e=>e.start<to && (e.end>from || e.start>=from));
     if (!daily.length) {
@@ -178,6 +184,7 @@ if (native?.feed) {
 }
 function receiveCalendars(state) {
   el("phone-calendars").hidden=!state.list.length;
+  if (state.list.length && weekDay===undefined) loadWeek(dayNumber(new Date())); // For the Today page.
   el("allow-calendars").hidden=state.allowed;
   const list=el("calendar-list");
   list.replaceChildren();

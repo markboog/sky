@@ -16,34 +16,60 @@
 <script defer src="calendar.js"></script>
 <script defer src="satellite.js"></script>
 <script defer src="passes.js"></script>
+<script defer src="details.js"></script>
+<script defer src="today.js"></script>
+<script defer src="markets.js"></script>
+<script defer src="outlets.js"></script>
+<script defer src="reading.js"></script>
 <script defer src="navigation.js"></script>
 </head>
 <body>
 <main>
 <div id="red-moon" hidden></div>
-<header><label class="picker" data-icon="place"><select id="places" aria-label="Saved locations"></select></label><button id="add" class="round" aria-label="Add location" data-icon="plus"></button><button id="refresh" class="round" aria-label="Refresh" data-icon="refresh"></button></header>
+<header><h1 id="page-title"></h1><label id="picker" class="picker" data-icon="place"><select id="places" aria-label="Saved locations"></select></label><button id="add" class="round" aria-label="Add location" data-icon="plus"></button><button id="refresh" class="round" aria-label="Refresh" data-icon="refresh"></button><button id="calendar-open" class="round" aria-label="Calendar" data-icon="calendar"></button></header>
 <section id="manage" hidden>
 <form id="search"><input id="query" placeholder="City or ZIP code" aria-label="City or ZIP code" required><button>Find</button></form>
 <div id="results"></div>
 <div class="actions"><button id="gps" data-icon="place">Use my location</button><button id="rename" data-icon="edit">Rename</button><button id="remove" data-icon="trash">Remove</button><button id="pin" data-icon="widget" hidden>Add widget</button></div>
 </section>
 <div id="status" role="status"></div>
-<section class="hero" data-tab="weather">
+<section class="hero" data-tab="today"><h2 id="greeting"></h2><div id="greeting-date"></div><div id="glance"></div></section>
+<section id="today-calendar" data-tab="today"><h2 data-icon="calendar">On your calendar today</h2><div id="today-events"></div></section>
+<section data-tab="today"><h2 data-icon="clock">On this day</h2><div id="story"></div></section>
+<section data-tab="today"><h2 data-icon="star">Did you know?</h2><div id="cool-fact"></div></section>
+<section class="hero" id="now" data-tab="weather">
 <div class="now"><div><div id="date"></div><div id="clock"></div></div><div id="now-icon"></div></div>
 <strong id="temp">—</strong><div id="conditions"></div><div id="range"></div>
 <div id="stats"></div>
 </section>
-<section data-tab="weather"><h2 data-icon="clock">Next 24 hours</h2><div id="hours"></div></section>
+<section data-tab="weather"><h2 data-icon="clock">Next 24 hours</h2><div id="hours" class="hours"></div></section>
 <section data-tab="weather"><h2 data-icon="calendar">7-day forecast</h2><div id="week"></div></section>
-<section data-tab="sky"><h2 data-icon="crescent">Moon & sun</h2><div class="lunar"><canvas id="disk" width="240" height="240" aria-hidden="true"></canvas><div id="moon"></div></div><div id="times"></div></section>
+<section data-tab="sky"><h2 data-icon="crescent">Moon & sun</h2><div class="lunar"><canvas id="disk" width="240" height="240" aria-hidden="true"></canvas><div id="moon"></div></div><div id="phases"></div><div id="times"></div></section>
 <section data-tab="sky"><h2 data-icon="planet">Planets tonight</h2><div id="planets"></div><small>Viewing windows assume clear skies and an open horizon.</small></section>
 <section data-tab="sky"><h2 data-icon="star">Next 48 hours</h2><div id="events"></div></section>
-<section id="passes" data-tab="satellites"><h2 data-icon="satellite">ISS & Starlink</h2><div id="pass-list"></div>
+<section id="passes" data-tab="sky"><h2 data-icon="satellite">ISS & Starlink</h2><div id="pass-list"></div>
 <small>Predicted sunlit passes under dark skies. Clouds and satellite brightness affect visibility.</small></section>
+<div id="reading" data-tab="reading"></div>
+<div id="market-page" data-tab="markets"><section class="hero"><h2>World stock markets</h2><strong id="market-mood"></strong><div id="market-balance" hidden><i></i></div><small id="market-note"></small></section><div id="market-list"></div>
+<small class="note">Prices from Yahoo Finance, often delayed 15 minutes or more. For general interest, not investment advice.</small></div>
 <footer><span id="updated"></span> · Weather by Open-Meteo · Sky calculations by Astronomy Engine · <details><summary>Image credits</summary>
 Moon: NASA, Apollo 11. Mercury: NASA, Johns Hopkins APL and Carnegie Institution of Washington. Venus: NASA/JPL-Caltech, Mariner 10. Mars: NASA/JPL, Viking. Jupiter and Saturn: NASA/JPL/Space Science Institute, Cassini.
 </details></footer>
-<nav id="tabs" aria-label="Sections"><button data-show="weather" data-icon="weather" aria-current="page">Weather</button><button data-show="sky" data-icon="crescent">Sky</button><button data-show="satellites" data-icon="satellite">Satellites</button><button id="calendar-open" data-icon="calendar">Calendar</button></nav>
+<nav id="tabs" aria-label="Sections"><button data-show="today" data-icon="star">Today</button><button data-show="weather" data-icon="weather">Weather</button><button data-show="sky" data-icon="crescent">Sky</button><button data-show="markets" data-icon="chart">Markets</button><button data-show="reading" data-icon="book">Reading</button></nav>
+<dialog id="reader" aria-labelledby="reader-title"><div id="reader-bar"><button id="reader-close" class="round" aria-label="Close" data-icon="back"></button><button id="reader-aa" aria-label="Text size and color">Aa</button><button id="reader-keep" class="round" aria-label="Save" data-icon="bookmark"></button><button id="reader-open" class="round" aria-label="Open the original" data-icon="link"></button><button id="reader-send" data-icon="send">Kindle</button></div>
+<div id="reader-progress"><i></i></div>
+<div id="reader-look" hidden><button id="smaller" aria-label="Smaller text">A−</button><button id="larger" aria-label="Larger text">A+</button><span id="papers"><button data-paper="black">Black</button><button data-paper="night">Night</button><button data-paper="cream">Cream</button><button data-paper="light">White</button></span></div>
+<div id="reader-status" role="status"></div>
+<div id="reader-page" tabindex="0"><article><h1 id="reader-title"></h1><p id="reader-by"></p><div id="reader-body"></div></article></div></dialog>
+<dialog id="summary"><h2>Summarize</h2><p id="summary-about"></p>
+<label>What to ask <textarea id="summary-request" rows="9"></textarea></label>
+<div id="summary-status" role="status"></div>
+<div class="actions"><button id="summary-send" class="main" data-icon="send">Send to an AI app</button><button id="summary-copy">Copy</button><button id="summary-reset">Reset wording</button><button id="summary-close">Close</button></div>
+<p>The articles go only to the app you choose. AI can make mistakes, so check anything important at its source.</p></dialog>
+<dialog id="kindle"><h2>Send to Kindle</h2><p>Your Kindle has its own email address. Find it on Amazon under Manage Your Content and Devices, Preferences, Personal Document Settings.</p>
+<label>Kindle address <input id="kindle-address" type="email" autocomplete="off" placeholder="name@kindle.com"></label>
+<p>On that same page, add the email address you send from to the approved list. Otherwise Amazon ignores the email.</p>
+<div class="actions"><button id="kindle-save" class="main">Save</button><button id="kindle-close">Close</button></div><div id="kindle-status" role="status"></div></dialog>
 <dialog id="reminder"><h2 id="reminder-title"></h2><div id="reminder-time"></div>
 <label>Remind me <select id="lead"><option value="0">At the time</option><option value="5">5 minutes before</option>
 <option value="10" selected>10 minutes before</option><option value="30">30 minutes before</option></select></label>

@@ -15,7 +15,9 @@ import org.json.JSONObject;
 
 public class Main extends Activity {
     private WebView page;
-    private final ExecutorService pool = Executors.newFixedThreadPool(2);
+    private final ExecutorService pool = Executors.newFixedThreadPool(4);
+    /** Feeds have their own few threads, so a long update never holds up the weather. */
+    private final ExecutorService reading = Executors.newFixedThreadPool(3);
     private CancellationSignal locationRequest;
 
     @Override public void onCreate(Bundle state) {
@@ -64,13 +66,16 @@ public class Main extends Activity {
     static String download(String address) throws IOException {
         URL url = new URL(address);
         boolean orbital = "celestrak.org".equals(url.getHost()) && "/NORAD/elements/gp.php".equals(url.getPath());
+        boolean history = "api.wikimedia.org".equals(url.getHost()) && url.getPath().startsWith("/feed/v1/wikipedia/en/onthisday/");
+        boolean prices = "query1.finance.yahoo.com".equals(url.getHost()) && "/v8/finance/spark".equals(url.getPath());
         if (!"https".equals(url.getProtocol()) ||
-            !(orbital || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
+            !(orbital || history || prices || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
             throw new IOException("Unexpected host");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(10000);
         c.setReadTimeout(12000);
+        c.setRequestProperty("User-Agent","Mozilla/5.0 (Android) SkyWeather/1.6");
         try {
             if (c.getResponseCode()!=200) throw new IOException("Request failed");
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"))) {
@@ -242,6 +247,68 @@ public class Main extends Activity {
                 if (first || !CalendarData.permitted(Main.this)) askCalendars();
             });
         }
+        /** The writers this copy of the app starts with. They are private, so the public code has none. */
+        @JavascriptInterface public String starters() {
+            try (InputStream in=getAssets().open("writers.json")) { 
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                byte[] part=new byte[16384];
+                for (int n;(n=in.read(part))>0;) out.write(part,0,n);
+                return out.toString("UTF-8");
+            }
+            catch (IOException e) { return "[]"; }
+        }
+        @JavascriptInterface public void article(String feed,String link,boolean keep,int id) { answer(id,pool,() -> Writers.article(getFilesDir(),feed,link,keep)); }
+        @JavascriptInterface public void outline(String link,int minutes,int id) { answer(id,reading,() -> Writers.outline(Writers.feed(getFilesDir(),link,minutes*60000L))); }
+        @JavascriptInterface public void findFeed(String site,int id) { answer(id,reading,() -> Writers.find(site)); }
+        @JavascriptInterface public void texts(String link,String wanted,int limit,int id) {
+            answer(id,reading,() -> Writers.texts(getFilesDir(),link,new org.json.JSONArray(wanted),limit));
+        }
+        /** Offers the text to an app the person picks. */
+        @JavascriptInterface public void shareText(String words) {
+            android.content.Intent share=new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT,words);
+            runOnUiThread(() -> startActivity(android.content.Intent.createChooser(share,"Summarize with")));
+        }
+        @JavascriptInterface public void copyText(String words) {
+            runOnUiThread(() -> getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Articles",words)));
+        }
+        @JavascriptInterface public void findWriters(String words,int id) { answer(id,pool,() -> Writers.search(words)); }
+        @JavascriptInterface public void genres(int id) { answer(id,pool,Writers::genres); }
+        @JavascriptInterface public void genre(int genre,int id) { answer(id,pool,() -> Writers.genre(genre)); }
+        @JavascriptInterface public void likes(String host,double publication,int id) { answer(id,pool,() -> Writers.likes(host,(long) publication)); }
+        @JavascriptInterface public void toKindle(String article,String kindle,int id) {
+            answer(id,pool,() -> {
+                java.util.List<android.content.pm.ActivityInfo> apps=Article.emailApps(Main.this);
+                if (apps.isEmpty()) return "none";
+                JSONObject a=new JSONObject(article);
+                android.content.Intent email=Article.email(Article.make(getCacheDir(),a),kindle,a.optString("title"));
+                String usual=getSharedPreferences("kindle",MODE_PRIVATE).getString("app","");
+                android.content.pm.ActivityInfo known=apps.size()==1 ? apps.get(0) : null;
+                for (android.content.pm.ActivityInfo app:apps) if (app.packageName.equals(usual)) known=app;
+                android.content.pm.ActivityInfo chosen=known;
+                runOnUiThread(() -> { if (chosen!=null) openEmail(email,chosen); else chooseEmail(email,apps); });
+                return chosen!=null ? "ready" : "choose";
+            });
+        }
+        /** Asks again which email app to use. */
+        @JavascriptInterface public void forgetEmailApp() { getSharedPreferences("kindle",MODE_PRIVATE).edit().clear().apply(); }
+        /** Opens a page in the phone's browser. */
+        @JavascriptInterface public void open(String link) {
+            android.net.Uri uri=android.net.Uri.parse(link);
+            if (!"https".equals(uri.getScheme()) || uri.getHost()==null) return;
+            runOnUiThread(() -> {
+                try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,uri)); }
+                catch (android.content.ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(Main.this,"No browser found",android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public void picture(String link,String id) {
+            if (!id.matches("[\\w-]{1,60}")) return;
+            pool.execute(() -> {
+                try { send("receivePicture("+JSONObject.quote(id)+","+JSONObject.quote(Picture.get(link))+")"); }
+                catch (IOException e) { android.util.Log.w("Sky","Picture: "+e.getClass().getSimpleName()); }
+            });
+        }
         @JavascriptInterface public void calendars() { keepCalendars(); }
         @JavascriptInterface public void allowCalendars() { runOnUiThread(Main.this::askCalendars); }
         @JavascriptInterface public void keepCalendar(double id,boolean on) {
@@ -338,10 +405,44 @@ public class Main extends Activity {
         else send("located("+location.getLatitude()+","+location.getLongitude()+")");
     }
 
+    /** Back closes an open article or window first, then leaves the app. */
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        page.evaluateJavascript("goBack()",closed -> { if (!"true".equals(closed)) super.onBackPressed(); });
+    }
+    private interface Question { Object ask() throws Exception; }
+    /** Answers the page as {data} or {problem}. */
+    private void openEmail(android.content.Intent email,android.content.pm.ActivityInfo app) {
+        try { startActivity(email.setClassName(app.packageName,app.name)); }
+        catch (android.content.ActivityNotFoundException | SecurityException e) {
+            android.widget.Toast.makeText(this,"The email app did not open",android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
+    private void chooseEmail(android.content.Intent email,java.util.List<android.content.pm.ActivityInfo> apps) {
+        if (isFinishing()) return;
+        CharSequence[] names=new CharSequence[apps.size()];
+        for (int i=0;i<names.length;i++) names[i]=apps.get(i).applicationInfo.loadLabel(getPackageManager());
+        new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Send with").setItems(names,(d,i) -> {
+            getSharedPreferences("kindle",MODE_PRIVATE).edit().putString("app",apps.get(i).packageName).apply();
+            openEmail(email,apps.get(i));
+        }).setNegativeButton("Cancel",null).show();
+    }
+    private void answer(int id,ExecutorService on,Question question) {
+        on.execute(() -> {
+            JSONObject out=new JSONObject();
+            try {
+                try { out.put("data",question.ask()); }
+                catch (Web.Busy e) { out.put("problem","busy"); }
+                catch (Exception e) { out.put("problem","offline"); android.util.Log.w("Sky","Reading: "+e.getClass().getSimpleName()); }
+            } catch (org.json.JSONException e) { return; }
+            send("receive("+id+",JSON.parse("+JSONObject.quote(out.toString())+"))");
+        });
+    }
     @Override protected void onDestroy() {
         if (locationRequest!=null) locationRequest.cancel();
         if (feedDialog!=null) feedDialog.dismiss();
         pool.shutdownNow();
+        reading.shutdownNow();
         page.destroy();
         super.onDestroy();
     }

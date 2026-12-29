@@ -4,10 +4,17 @@ function showTab(name) {
     if (button.dataset.show===name) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   }
+  for (const id of ["picker","add","refresh"]) el(id).hidden=!["today","weather","sky"].includes(name);
+  if (!["today","weather","sky"].includes(name)) el("manage").hidden=true;
+  text("page-title",{markets:"Markets",reading:"Reading"}[name] || "");
+  try { localStorage.setItem("tab",name); } catch {}
+  showAgenda();
+  if (name==="today") loadHistory();
+  if (name==="markets") loadMarkets();
+  if (name==="reading") loadReading();
   window.scrollTo(0,0);
 }
 for (const button of document.querySelectorAll("#tabs [data-show]")) button.onclick=()=>showTab(button.dataset.show);
-showTab("weather");
 
 let selectedWatch;
 function watchRow(row,name,when) {
@@ -73,3 +80,7 @@ el("save-reminder").onclick=()=>{
 function reminderStatus(ok) {
   text("reminder-status",ok?"Reminder set. Android may delay delivery.":"Allow notifications to use reminders.");
 }
+readingStart();
+start();
+showTab(["today","weather","sky","markets","reading"].find(name=>name===localStorage.getItem("tab")) || "today");
+document.addEventListener("visibilitychange",()=>{if (!document.hidden) { showGlance(); loadHistory(); if (!el("market-page").hidden) loadMarkets(); }});

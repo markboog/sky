@@ -59,13 +59,14 @@ function rows(id, data) {
 }
 const moonPhoto = new Image();
 moonPhoto.src = 'Moon.jpg';
-function drawMoon(angle) {
-  const canvas = el('disk'), ctx = canvas.getContext('2d');
+function drawMoon(angle, canvas=el('disk')) {
+  const ctx = canvas.getContext('2d');
   if (!moonPhoto.naturalWidth) {
-    moonPhoto.onload = ()=>drawMoon(angle);
+    moonPhoto.addEventListener('load',()=>drawMoon(angle,canvas),{once:true});
     return;
   }
-  const radius = canvas.width/2;
+  ctx.setTransform(canvas.width/240,0,0,canvas.width/240,0,0);
+  const radius = 120;
   ctx.clearRect(0,0,240,240);
   ctx.save();
   ctx.beginPath();
@@ -82,10 +83,12 @@ function drawMoon(angle) {
   }
   ctx.restore();
 }
+let lastRender;
 function render(p, weather) {
   zone = weather?.timezone || p.zone;
   clock();
   const s = sky(p.lat,p.lon,Date.now());
+  lastRender = {p,s,weather};
   if (native) native.sky(p.lat,p.lon,JSON.stringify(s));
   drawMoon(s.angle);
   text('moon',s.phase+' · '+s.light+'% lit');
@@ -113,10 +116,13 @@ function render(p, weather) {
     timed(row.lastChild,v.time);
   });
   if (!s.events.length) text('events','No major moon or planetary events found.');
-  if (typeof watchSky==='function') watchSky(s,p);
+  watchSky(s,p);
+  skyDetails(s,p);
+  showGlance();
+  showAgenda();
   const c = weather?.current, days = weather?.daily;
   const kind = c ? weatherIcon(c.weather_code,isDay(c.is_day,c.time)) : '';
-  document.querySelector('.hero').dataset.sky=kind;
+  el('now').dataset.sky=kind;
   el('now-icon').replaceChildren(...(kind ? [icon(kind)] : []));
   text('temp',c ? Math.round(c.temperature_2m)+'°' : '—');
   text('conditions',c ? weatherCode(c.weather_code) : 'Weather unavailable');
@@ -134,7 +140,7 @@ function render(p, weather) {
   const low=Math.min(...(days?.temperature_2m_min || [])), high=Math.max(...(days?.temperature_2m_max || []));
   el('week').replaceChildren(...(days?.time || []).map((t,i)=>{
     const min=days.temperature_2m_min[i], max=days.temperature_2m_max[i], wet=days.precipitation_probability_max?.[i];
-    const row=part('div','','day'), name=part('div',''), bar=part('div','','bar'), fill=part('i','');
+    const row=part('div','','day'+(i ? '' : ' today')), name=part('div',''), bar=part('div','','bar'), fill=part('i','');
     name.append(part('b',i ? new Date(t*1000).toLocaleDateString('en-US',{timeZone:zone,weekday:'short'}) : 'Today'),part('small',weatherCode(days.weather_code[i])));
     fill.style.left=(min-low)/((high-low)||1)*100+'%';
     fill.style.right=(high-max)/((high-low)||1)*100+'%';
@@ -142,25 +148,11 @@ function render(p, weather) {
     row.append(name,icon(weatherIcon(days.weather_code[i])),part('span',wet>=10 ? wet+'%' : '','wet'),part('span',Math.round(min)+'°','low'),bar,part('b',Math.round(max)+'°'));
     return row;
   }));
+  if (weather?.hourly) Array.from(el('week').children).forEach((row,i)=>expandable(row,panel=>dayDetails(panel,weather,i)));
   if (!weather?.hourly) return;
   const h = weather.hourly;
   const start = Math.max(0,h.time.findIndex(t=>(t+3600)*1000>Date.now()));
-  h.time.slice(start,start+24).forEach((t,index)=>{
-    const i = index+start;
-    const item = document.createElement('div');
-    item.className = 'hour';
-    item.append(timed(part('span',index ? time(t*1000).replace(':00','') : 'Now'),t*1000,(t+3600)*1000),icon(weatherIcon(h.weather_code[i],isDay(h.is_day?.[i],t))));
-    const temp = document.createElement('strong');
-    temp.textContent = Math.round(h.temperature_2m[i])+'°';
-    const wet=h.precipitation_probability[i];
-    const chance=part('span',wet>=10 ? wet+'%' : '','wet');
-    if (wet>=10) chance.prepend(icon('drop'));
-    item.title=weatherCode(h.weather_code[i])+(wet==null ? '' : ', '+wet+'% chance of rain or snow');
-    item.setAttribute('role','img');
-    item.setAttribute('aria-label',time(t*1000,true)+', '+temp.textContent+', '+item.title);
-    item.append(temp,chance);
-    el('hours').append(item);
-  });
+  h.time.slice(start,start+24).forEach((t,index)=>el('hours').append(hourCard(h,index+start,index ? '' : 'Now')));
 }
 async function request(url) {
   if (native) {
@@ -263,15 +255,18 @@ if (native && native.pin) {
   el('pin').hidden=false;
   el('pin').onclick=()=>native.pin();
 }
-if (places.length) save();
-else {
-  el('manage').hidden=false;
-  el('places').replaceChildren(new Option('Choose a location',''));
-  el('places').disabled=true;
-  el('rename').disabled=true;
-  el('remove').disabled=true;
-  document.body.classList.add('empty');
-  text('status','Search for a city or use your location to start.');
+/** Called by the last script, once every page can draw itself. */
+function start() {
+  if (places.length) save();
+  else {
+    el('manage').hidden=false;
+    el('places').replaceChildren(new Option('Choose a location',''));
+    el('places').disabled=true;
+    el('rename').disabled=true;
+    el('remove').disabled=true;
+    document.body.classList.add('empty');
+    text('status','Search for a city or use your location to start.');
+  }
 }
 setInterval(clock,1000);
 setInterval(refresh,1800000);
