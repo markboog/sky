@@ -65,20 +65,22 @@ public class Main extends Activity {
 
     static String download(String address) throws IOException {
         URL url = new URL(address);
-        boolean orbital = "celestrak.org".equals(url.getHost()) && "/NORAD/elements/gp.php".equals(url.getPath());
+        boolean orbital = "celestrak.org".equals(url.getHost()) &&
+            ("/NORAD/elements/gp.php".equals(url.getPath()) || "/NORAD/elements/supplemental/sup-gp.php".equals(url.getPath()));
+        boolean orbitMirror = "tle.ivanstanojevic.me".equals(url.getHost()) && "/api/tle/".equals(url.getPath());
         boolean history = "api.wikimedia.org".equals(url.getHost()) && url.getPath().startsWith("/feed/v1/wikipedia/en/onthisday/");
         boolean prices = "query1.finance.yahoo.com".equals(url.getHost()) && "/v8/finance/spark".equals(url.getPath());
         boolean airQuality = "air-quality-api.open-meteo.com".equals(url.getHost()) && "/v1/air-quality".equals(url.getPath());
         boolean launches = "ll.thespacedevs.com".equals(url.getHost()) && "/2.2.0/launch/upcoming/".equals(url.getPath());
         boolean aurora = "services.swpc.noaa.gov".equals(url.getHost()) && "/products/noaa-planetary-k-index.json".equals(url.getPath());
         if (!"https".equals(url.getProtocol()) ||
-            !(orbital || history || prices || airQuality || launches || aurora || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
+            !(orbital || orbitMirror || history || prices || airQuality || launches || aurora || "api.open-meteo.com".equals(url.getHost()) || "geocoding-api.open-meteo.com".equals(url.getHost())))
             throw new IOException("Unexpected host");
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setInstanceFollowRedirects(false);
         c.setConnectTimeout(10000);
-        c.setReadTimeout(12000);
-        c.setRequestProperty("User-Agent","Mozilla/5.0 (Android) SkyWeather/1.6");
+        c.setReadTimeout(orbital ? 25000 : 12000);
+        c.setRequestProperty("User-Agent", (orbital || orbitMirror) ? "SkyWeather/1.9 (+https://github.com/markboog/sky)" : "Mozilla/5.0 (Android) SkyWeather/1.9");
         try {
             if (c.getResponseCode()!=200) throw new IOException("Request failed");
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"))) {
@@ -222,10 +224,9 @@ public class Main extends Activity {
         }
         @JavascriptInterface public void orbits(String group,int id) {
             if (!"ISS".equals(group) && !"Starlink".equals(group)) return;
-            String query="ISS".equals(group)?"CATNR=25544":"GROUP=starlink";
             pool.execute(() -> {
                 try {
-                    String source=download("https://celestrak.org/NORAD/elements/gp.php?"+query+"&FORMAT=TLE");
+                    String source=Orbits.fetch(getFilesDir(),group);
                     send("receive("+id+","+JSONObject.quote(source)+")");
                 } catch (IOException e) { send("receive("+id+",null)"); }
             });

@@ -1,22 +1,30 @@
 const orbitSources = {
   ISS:"https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE",
-  Starlink:"https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=TLE"
+  Starlink:"https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=tle"
 };
 const orbitCache = new Map();
 async function elements(group) {
   const cached=orbitCache.get(group);
   if (cached && Date.now()-cached.at<7200000) return cached.value;
   const url=orbitSources[group];
-  const key="orbits:"+group;
+  const key="orbits:v2:"+group;
   const now=Date.now();
-  let value=localStorage.getItem(key);
-  const age=now-Number(localStorage.getItem(key+":updated"));
-  if (age>=7200000 && now-Number(localStorage.getItem(key+":attempt"))>=7200000) {
-    localStorage.setItem(key+":attempt",String(now));
+  let value=null;
+  try { value=localStorage.getItem(key); } catch {}
+  const freshMs=group==="Starlink" ? 21600000 : 7200000;
+  let age=Infinity, sinceAttempt=Infinity;
+  try {
+    age=now-Number(localStorage.getItem(key+":updated"));
+    sinceAttempt=now-Number(localStorage.getItem(key+":attempt"));
+  } catch {}
+  // When Android caches orbits natively on disk, let Orbits.java manage freshness & fallback mirrors.
+  if (native?.orbits || (age>=freshMs && sinceAttempt>=7200000)) {
+    try { localStorage.setItem(key+":attempt",String(now)); } catch {}
     try {
       value=await downloadElements(group,url);
-      localStorage.setItem(key,value);
-      localStorage.setItem(key+":updated",String(now));
+      if (value && value.length<250000) {
+        try { localStorage.setItem(key,value); localStorage.setItem(key+":updated",String(now)); } catch {}
+      }
     } catch (error) {
       if (!value) throw error;
     }
@@ -28,13 +36,16 @@ async function elements(group) {
     const line=lines[i+1],other=lines[i+2];
     if(!line.startsWith("1 ") || !other.startsWith("2 ")) continue;
     const launch=line.slice(9,14);
-    if(group==="Starlink" && (!/^\d{5}$/.test(launch)||!lines[i].includes("STARLINK"))) continue;
+    if(group==="Starlink" && (!/^\d{5}$/.test(launch)||!lines[i].trim().startsWith("STARLINK"))) continue;
     records.push({launch,line,other});
   }
   if (!records.length) throw Error("No orbital data");
   const latest=records.reduce((a,b)=>a.launch>b.launch?a:b).launch;
-  const selected=records.filter(r=>r.launch===latest).slice(0,30).map(r=>satellite.twoline2satrec(r.line,r.other));
-  const fresh=selected.filter(r=>Math.abs(r.jdsatepoch-satellite.jday(new Date()))<5);
+  let selected=records.filter(r=>r.launch===latest).slice(0,40).map(r=>satellite.twoline2satrec(r.line,r.other));
+  let fresh=selected.filter(r=>Math.abs(r.jdsatepoch-satellite.jday(new Date()))<5);
+  if (group==="Starlink" && fresh.length<2) {
+    fresh=records.slice(0,40).map(r=>satellite.twoline2satrec(r.line,r.other)).filter(r=>Math.abs(r.jdsatepoch-satellite.jday(new Date()))<7);
+  }
   if(!fresh.length) throw Error("Stale orbital data");
   orbitCache.set(group,{at:Date.now(),value:fresh});
   return fresh;
