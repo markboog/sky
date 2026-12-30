@@ -1,17 +1,9 @@
 name: Snyk Security Scan
 
 on:
+  # Manual only. Weekly Snyk runs on Travis cron (scripts/snyk-travis.sh)
+  # to save Actions quota and Snyk free-tier private tests (no PR checks).
   workflow_dispatch:
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - "docs/**"
-      - "android/**"
-      - ".github/workflows/snyk.yml"
-  schedule:
-    - cron: "0 13 * * 1" # Weekly Monday 13:00 UTC
 
 permissions:
   contents: read
