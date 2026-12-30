@@ -15,5 +15,9 @@ tar -xzf "$work/gitleaks.tar.gz" -C "$work" gitleaks
 "$work/gitleaks" detect --source . --redact --no-banner
 
 echo "== Semgrep CE =="
-python3 -m pip install --user --disable-pip-version-check semgrep==1.190.0
-"$HOME/.local/bin/semgrep" scan --config p/javascript --config p/java --config p/owasp-top-ten --config p/security-audit --config p/secrets --metrics=off --error docs android/src .github
+# --user works on the system Python (node/java images); Travis Python
+# virtualenvs reject it, so fall back to a plain install there.
+python3 -m pip install --user --disable-pip-version-check semgrep==1.190.0 \
+  || python3 -m pip install --disable-pip-version-check semgrep==1.190.0
+SEMGREP="$(command -v semgrep || echo "$HOME/.local/bin/semgrep")"
+"$SEMGREP" scan --config p/javascript --config p/java --config p/owasp-top-ten --config p/security-audit --config p/secrets --metrics=off --error docs android/src .github
