@@ -10,6 +10,6 @@ install:
   - npm ci
 
 script:
-  - bash scripts/snyk-travis.sh
+  - bash scripts/security-deps.sh
   - node --test tests/calendar.test.js tests/pages.test.js
   - bash scripts/security.sh
