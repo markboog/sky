@@ -3,8 +3,12 @@ language: node_js
 node_js:
   - "22"
 
+git:
+  depth: false
+
 install:
   - npm ci
 
 script:
   - node --test tests/calendar.test.js tests/pages.test.js
+  - bash scripts/security.sh
