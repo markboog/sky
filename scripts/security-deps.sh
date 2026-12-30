@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Dependency + filesystem security scan on Travis: OSV-Scanner (Google) + Trivy (Aqua).
-# Replaces Snyk 2026-12-30: both free, no account/token, no private-test limit
+# Extra scans alongside weekly Snyk, 2026-12-30: both free, no account/token, no private-test limit
 # (Snyk free = 200 OSS + 100 Code private tests/month org-wide; PR checks burned it).
 # SAST stays Semgrep CE (scripts/security.sh); secrets stay Gitleaks; Dependabot stays on.
 # Gate: Trivy HIGH/CRITICAL vulns + secrets block. OSV-Scanner full report is
