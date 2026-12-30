@@ -23,8 +23,7 @@ concurrency:
 # Token-gated: without the SNYK_TOKEN repository secret this workflow skips
 # with a notice instead of failing. Add SNYK_TOKEN (free Snyk account) to
 # enable. Reports are workflow artifacts, not Code Scanning uploads, because
-# private repos without GHAS cannot use upload-sarif. Initial gate is
-# medium+; tighten to low+ once the first reports are triaged.
+# private repos without GHAS cannot use upload-sarif. Gate is low+ (strictest free tier).
 
 jobs:
   snyk:
@@ -55,17 +54,17 @@ jobs:
           npm install --global snyk@1.1310.0
           echo "$NPM_CONFIG_PREFIX/bin" >> "$GITHUB_PATH"
 
-      - name: Snyk Open Source (npm, gate medium+)
+      - name: Snyk Open Source (npm, gate low+)
         if: env.HAS_SNYK_TOKEN == 'true'
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk test --severity-threshold=medium --json-file-output=snyk-oss.json
+        run: snyk test --severity-threshold=low --json-file-output=snyk-oss.json
 
-      - name: Snyk Code (gate medium+)
+      - name: Snyk Code (gate low+)
         if: env.HAS_SNYK_TOKEN == 'true'
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk code test --severity-threshold=medium --sarif-file-output=snyk-code.sarif
+        run: snyk code test --severity-threshold=low --sarif-file-output=snyk-code.sarif
 
       - name: Upload Snyk scan artifacts
         if: always() && env.HAS_SNYK_TOKEN == 'true'
