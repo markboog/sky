@@ -69,4 +69,4 @@ Rules for every AI/human working here:
 - Do not rerun failed/quota-blocked Actions jobs repeatedly, do not raise the $0 budget, and do not merge-then-push follow-ups that retrigger everything — amend/batch into the open PR.
 - Docs-only changes should not run CI at all.
 
-- Security scanning: OSV-Scanner + Trivy on Travis (`scripts/security-deps.sh`, gate HIGH/CRITICAL), Semgrep+Gitleaks in `scripts/security.sh`, Dependabot weekly. Snyk removed 2026-12-30 (free-tier private-test limit); do not re-add Snyk PR checks.
+- Security scanning: OSV-Scanner + Trivy on Travis (`scripts/security-deps.sh`, gate HIGH/CRITICAL), Semgrep+Gitleaks in `scripts/security.sh`, Dependabot weekly. Snyk weekly-schedule/manual only (free-tier private-test limit); do not re-add Snyk PR checks.
