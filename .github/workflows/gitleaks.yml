@@ -1,11 +1,8 @@
 name: Gitleaks Secret Scan
 
+# Travis runs Gitleaks on every PR and branch push; manual fallback only.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: ["main"]
-  schedule:
-    - cron: "0 14 * * 1"
 
 permissions:
   contents: read
