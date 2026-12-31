@@ -130,7 +130,7 @@ test("OTA manifest hashes match the web files and update logic is sane",()=>{
   const crypto=require("node:crypto");
   const manifest=JSON.parse(source("version.json"));
   assert.ok(manifest.webBuild>=1);
-  assert.equal(manifest.nativeVersionCode,17);
+  assert.equal(manifest.nativeVersionCode,18);
   for(const f of manifest.files){
     const data=fs.readFileSync(path.join(__dirname,"../docs",f.name));
     assert.equal(data.length,f.size,f.name);
@@ -163,6 +163,24 @@ test("compass arrows use relative bearing and real device headings",()=>{
   assert.match(source("app.js"),/compassDecorate\(s,p\)/); assert.match(code,/compassArrow\(v\.azimuth/);
   assert.match(source("passes.js"),/compassArrow\(pass\.azimuth/);
   assert.match(source("details.js"),/compassArrow\(w\.azimuth/);
+});
+
+test("OTA force check, manual button, and cache bypass are wired",()=>{
+  const update=fs.readFileSync(path.join(__dirname,"../android/src/Update.java"),"utf8");
+  const main=fs.readFileSync(path.join(__dirname,"../android/src/Main.java"),"utf8");
+  assert.match(update,/check\(Context c, boolean force/);
+  assert.match(update,/if \(!force &&/);                       // cold launch/manual never throttled
+  assert.ok(update.indexOf('putLong("lastCheck"')>update.indexOf('version.json?t='),"stamp only after fetch");
+  assert.match(update,/name \+ "\?v=" \+ build/);              // CDN cache-bust per build
+  assert.match(main,/checkForUpdates\(true, false\).*cold launch/);
+  assert.match(main,/LOAD_NO_CACHE/);                            // intercept cannot be bypassed by cache
+  assert.match(update,/clearCache\(true\)/);
+  assert.match(main,/checkUpdates\(\)/);                        // bridge for the button
+  assert.match(update,/up to date \(web build/);
+  assert.match(source("index.html"),/id="check-updates"/);
+  assert.match(source("app.js"),/native\.checkUpdates/);
+  assert.match(source("update.js"),/skyCheckForUpdates/);
+  assert.ok(source("update.js").indexOf("setItem(CHECK")>source("update.js").indexOf("await res.json()"));
 });
 
 test("shared header and pull-to-refresh cover every tab",()=>{

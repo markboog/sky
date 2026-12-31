@@ -46,6 +46,9 @@ public class Main extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
+        // OTA files are served by intercept below; a WebView cache hit
+        // would bypass it and keep showing the previous build forever.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         page.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params) {
                 if (fileCallback!=null) fileCallback.onReceiveValue(null);
@@ -82,7 +85,7 @@ public class Main extends Activity {
         });
         page.addJavascriptInterface(new Bridge(), "SkyAndroid");
         page.loadUrl("file:///android_asset/index.html");
-        checkForUpdates();
+        checkForUpdates(true, false); // cold launch always checks
         later.postDelayed(hourlyUpdate, 3600000);
     }
 
@@ -136,37 +139,39 @@ public class Main extends Activity {
 
     @Override public void onResume() {
         super.onResume();
-        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); checkForUpdates(); }
+        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); checkForUpdates(false, false); }
     }
 
     private final Runnable hourlyUpdate = new Runnable() {
-        @Override public void run() { checkForUpdates(); later.postDelayed(this, 3600000); }
+        @Override public void run() { checkForUpdates(false, false); later.postDelayed(this, 3600000); }
     };
 
     /** Web changes apply themselves; a newer APK only prompts (Android
         does not allow silent installs outside an app store). */
-    private void checkForUpdates() {
-        Update.check(this, (webUpdated, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
+    private void checkForUpdates(boolean force, boolean manual) {
+        if (manual) android.widget.Toast.makeText(this, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show();
+        Update.check(this, force, r -> runOnUiThread(() -> {
             if (isDestroyed() || isFinishing()) return;
-            if (webUpdated) page.reload();
+            Update.report(this, page, manual, r);
             int mine = 0;
             try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (Exception ignored) { }
             android.content.SharedPreferences prefs = getSharedPreferences("ota", MODE_PRIVATE);
-            if (nativeCode > mine && nativeCode != prefs.getInt("promptedNative", 0)
-                    && apkUrl != null && apkUrl.startsWith("https://github.com/markboog/sky/")) {
-                prefs.edit().putInt("promptedNative", nativeCode).apply();
+            if (r.nativeCode > mine && r.nativeCode != prefs.getInt("promptedNative", 0)
+                    && r.apkUrl != null && r.apkUrl.startsWith("https://github.com/markboog/sky/")) {
+                prefs.edit().putInt("promptedNative", r.nativeCode).apply();
                 new android.app.AlertDialog.Builder(this)
                     .setTitle("Sky update available")
-                    .setMessage("Version " + nativeName + " changes the Android app itself, so it needs a one-tap install. Web-only changes already update automatically.")
+                    .setMessage("Version " + r.nativeName + " changes the Android app itself, so it needs a one-tap install. Web-only changes already update automatically.")
                     .setPositiveButton("Download", (d, w) -> {
-                        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(apkUrl))); }
+                        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(r.apkUrl))); }
                         catch (android.content.ActivityNotFoundException ignored) { }
                     })
                     .setNegativeButton("Later", null).show();
             }
         }));
     }
+
 
     /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
     private void keepCalendars() {
@@ -292,6 +297,7 @@ public class Main extends Activity {
             });
         }
         @JavascriptInterface public void alerts() { sendAlerts(false); }
+        @JavascriptInterface public void checkUpdates() { runOnUiThread(() -> checkForUpdates(true, true)); }
         @JavascriptInterface public void setAlerts(String configJson) {
             runOnUiThread(() -> {
                 try {

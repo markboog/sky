@@ -1,7 +1,7 @@
 {
  "webBuild": 9,
- "nativeVersionCode": 17,
- "nativeVersionName": "1.10.0",
+ "nativeVersionCode": 18,
+ "nativeVersionName": "1.10.1",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
  "files": [
   {
@@ -41,8 +41,8 @@
   },
   {
    "name": "app.js",
-   "size": 11542,
-   "sha256": "bd7ed2e8752a3eeb42bdf08e612178630432640ed1cd502b2a846a463ddf1288"
+   "size": 11809,
+   "sha256": "2638fbd7c6f23635cc2debe1025ca26e77840d46e9e3ff2216808a2882997a21"
   },
   {
    "name": "astronomy.js",
@@ -96,13 +96,13 @@
   },
   {
    "name": "icons.js",
-   "size": 7881,
-   "sha256": "dcb1d416d3827d566a7b6a4e27eca30a73a37284562cc1734f2b222558f6b35f"
+   "size": 7987,
+   "sha256": "a6bb5774b370b473c5e6a07bd39d760807e86065ed4586d7549d598be10b8839"
   },
   {
    "name": "index.html",
-   "size": 10276,
-   "sha256": "7d3741cfd4ca3fd1de57e73af29ca45c58e1685ad635f916e1932d3126c47451"
+   "size": 10404,
+   "sha256": "63bb0f334fb62c843b30b5421706d8850e7c6684fd917430ee11f6301092d85a"
   },
   {
    "name": "manifest.webmanifest",
@@ -172,7 +172,7 @@
   {
    "name": "sw.js",
    "size": 1316,
-   "sha256": "18ffa3d8baf69b62139e4250011b8c9b8351d770d605236321b0c4c634cfe7b1"
+   "sha256": "af2b25e65590f35e09e969e5a19ef9de5a478edecf7a2634fa9c2433bd91cb75"
   },
   {
    "name": "today.js",
@@ -181,8 +181,8 @@
   },
   {
    "name": "update.js",
-   "size": 1436,
-   "sha256": "7932d1162c2f81cf70f3dc0ceee19bd5639f56b2fd1e22122971d76e2c64fc1b"
+   "size": 1929,
+   "sha256": "cca51fdc97a22fa1aac2ca68576817e8c5ec7c5e2f3cac84c000044890baa7e2"
   }
  ]
 }
