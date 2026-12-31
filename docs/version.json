@@ -1,5 +1,5 @@
 {
- "webBuild": 2,
+ "webBuild": 3,
  "nativeVersionCode": 17,
  "nativeVersionName": "1.10.0",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -156,13 +156,13 @@
   },
   {
    "name": "solar.js",
-   "size": 23565,
-   "sha256": "9cd39d74ce86aadf7cf20c016d94736354c19a1194a3f2211e20986ceb8b5d77"
+   "size": 24520,
+   "sha256": "d83d7408f80f1c8232e96d6d07b4a390a374557af8c4919bb1355196afbc9899"
   },
   {
    "name": "sw.js",
    "size": 1285,
-   "sha256": "d18e0e7d9937eac3cd7094a08aa4ac32be8861b5406d0335c618b696d18ccffb"
+   "sha256": "a925a3599bac80cc5fd9252e6bddc82ae5d388f7b6041c6c00ce72e94ce6079e"
   },
   {
    "name": "today.js",

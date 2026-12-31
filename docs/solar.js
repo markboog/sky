@@ -235,9 +235,10 @@ function solarDate() {
   return new Date(solarBaseMs + solarDayOffset * 86400000);
 }
 
-function drawSolar() {
+/** Canvas + geometry for one solar frame, or null when not drawable yet. */
+function solarFrame() {
   const canvas = el("solar-canvas");
-  if (!canvas || typeof Astronomy === "undefined") return;
+  if (!canvas || typeof Astronomy === "undefined") return null;
   const rect = canvas.getBoundingClientRect();
   const cssSize = Math.max(280, Math.min(560, Math.round(rect.width || 360)));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -249,8 +250,16 @@ function drawSolar() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cx = cssSize / 2, cy = cssSize / 2, maxR = cssSize * 0.44;
   ctx.clearRect(0, 0, cssSize, cssSize);
+  // Map ecliptic longitude counter-clockwise starting from the right (0° = +x)
+  const pt = (deg, orbitFrac) => {
+    const rad = -deg * Math.PI / 180;
+    const r = orbitFrac * maxR;
+    return [cx + Math.cos(rad) * r, cy + Math.sin(rad) * r];
+  };
+  return {ctx, cx, cy, maxR, cssSize, pt};
+}
 
-  // Subtle radial backdrop
+function drawSolarBackdrop({ctx, cx, cy, maxR}) {
   const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR * 1.14);
   bg.addColorStop(0, "rgba(255, 200, 90, 0.16)");
   bg.addColorStop(0.25, "rgba(22, 37, 60, 0.25)");
@@ -259,33 +268,24 @@ function drawSolar() {
   ctx.beginPath();
   ctx.arc(cx, cy, maxR * 1.12, 0, Math.PI * 2);
   ctx.fill();
+}
 
-  const date = solarDate();
-  const pos = solarPositions(date);
-  const align = activeSolarAlignments(pos);
-  // Map ecliptic longitude counter-clockwise starting from the right (0° = +x)
-  const pt = (deg, orbitFrac) => {
-    const rad = -deg * Math.PI / 180;
-    const r = orbitFrac * maxR;
-    return [cx + Math.cos(rad) * r, cy + Math.sin(rad) * r];
-  };
+function drawSolarClusterWedge({ctx, cx, cy, maxR}, cluster) {
+  if (!cluster) return;
+  const a1 = -cluster.start * Math.PI / 180;
+  const a2 = -(cluster.start + cluster.span) * Math.PI / 180;
+  ctx.fillStyle = "rgba(143, 196, 255, 0.14)";
+  ctx.strokeStyle = "rgba(143, 196, 255, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, 0.60 * maxR, a1, a2, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
 
-  // Cluster wedge (behind rings/planets)
-  if (align.cluster) {
-    const a1 = -align.cluster.start * Math.PI / 180;
-    const a2 = -(align.cluster.start + align.cluster.span) * Math.PI / 180;
-    ctx.fillStyle = "rgba(143, 196, 255, 0.14)";
-    ctx.strokeStyle = "rgba(143, 196, 255, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, 0.60 * maxR, a1, a2, true);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Asteroid & Kuiper belts
+function drawSolarBelts({ctx, cx, cy, maxR}) {
   for (const d of asteroidBelt) {
     ctx.fillStyle = "rgba(195, 205, 220, " + d.alpha.toFixed(2) + ")";
     ctx.fillRect(cx + Math.cos(d.a) * d.r * maxR, cy + Math.sin(d.a) * d.r * maxR, d.size, d.size);
@@ -294,8 +294,9 @@ function drawSolar() {
     ctx.fillStyle = "rgba(155, 180, 215, " + (d.alpha * 0.55).toFixed(2) + ")";
     ctx.fillRect(cx + Math.cos(d.a) * d.r * maxR, cy + Math.sin(d.a) * d.r * maxR, d.size, d.size);
   }
+}
 
-  // Orbit rings
+function drawSolarOrbitRings({ctx, cx, cy, maxR}) {
   for (const b of solarBodies) {
     ctx.strokeStyle = b.name === "Earth" ? "rgba(92, 184, 255, 0.35)" : "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = b.name === "Earth" ? 1.2 : 0.8;
@@ -305,17 +306,19 @@ function drawSolar() {
     ctx.stroke();
   }
   ctx.setLineDash([]);
+}
 
-  // Galactic center direction marker on outer rim
+function drawSolarGalacticMarker({ctx, pt}) {
   const [gx, gy] = pt(GALACTIC_CENTER_ELON, 1.07);
   ctx.fillStyle = "#b8a6ff";
   ctx.font = "600 9px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("Galactic ctr", gx, gy);
+}
 
-  // Colored alignment lines
-  for (const ln of align.lines) {
+function drawSolarAlignmentLines({ctx, cx, cy, pt}, lines) {
+  for (const ln of lines) {
     const endOrbit = Math.max(...ln.bodies.map(n => solarBodies.find(b => b.name === n).orbit));
     const [x2, y2] = pt(ln.angle, Math.min(1.03, endOrbit + 0.05));
     const exact = ln.diff <= 1.8;
@@ -332,8 +335,9 @@ function drawSolar() {
     ctx.stroke();
     ctx.restore();
   }
+}
 
-  // Sun
+function drawSolarSun({ctx, cx, cy}) {
   const sunGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 18);
   sunGlow.addColorStop(0, "#fff6c2");
   sunGlow.addColorStop(0.35, "#ffcb47");
@@ -346,50 +350,63 @@ function drawSolar() {
   ctx.beginPath();
   ctx.arc(cx, cy, 7.5, 0, Math.PI * 2);
   ctx.fill();
+}
 
-  // Planets + labels inside each planet (full name if it fits, else initials)
-  const planetScale = Math.max(0.72, Math.min(1.15, cssSize / 480));
-  for (const b of solarBodies) {
-    const p = pos.bodies[b.name];
-    const [x, y] = pt(p.elon, b.orbit);
-    const r = b.size * planetScale;
-    if (b.ring) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-0.45);
-      ctx.strokeStyle = "rgba(232, 210, 156, 0.85)";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.85, r * 0.62, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.fillStyle = b.color;
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
-    ctx.lineWidth = 1;
+function drawSolarPlanetRing(ctx, x, y, r) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.45);
+  ctx.strokeStyle = "rgba(232, 210, 156, 0.85)";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 1.85, r * 0.62, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSolarPlanetLabel(ctx, body, spot) {
+  const {x, y, r} = spot;
+  const label = solarLabelFor(body, r, (text, px) => {
+    ctx.font = "700 " + px + "px system-ui, sans-serif";
+    return ctx.measureText(text).width;
+  });
+  ctx.font = "700 " + label.fontPx + "px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = solarLabelColor(body.color);
+  ctx.fillText(label.text, x, y + 0.5);
+}
+
+/** One planet with ring/Moon when applicable and its inside label. */
+function drawSolarPlanet(frame, body, pos, planetScale) {
+  const {ctx, pt} = frame;
+  const [x, y] = pt(pos.bodies[body.name].elon, body.orbit);
+  const r = body.size * planetScale;
+  if (body.ring) drawSolarPlanetRing(ctx, x, y, r);
+  ctx.fillStyle = body.color;
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (body.name === "Earth") {
+    const mRad = -pos.moonLon * Math.PI / 180;
+    ctx.fillStyle = "#e6eef8";
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.arc(x + Math.cos(mRad) * (r + 6), y + Math.sin(mRad) * (r + 6), 2.6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    if (b.name === "Earth") {
-      const mRad = -pos.moonLon * Math.PI / 180;
-      ctx.fillStyle = "#e6eef8";
-      ctx.beginPath();
-      ctx.arc(x + Math.cos(mRad) * (r + 6), y + Math.sin(mRad) * (r + 6), 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const label = solarLabelFor(b, r, (text, px) => {
-      ctx.font = "700 " + px + "px system-ui, sans-serif";
-      return ctx.measureText(text).width;
-    });
-    ctx.font = "700 " + label.fontPx + "px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = solarLabelColor(b.color);
-    ctx.fillText(label.text, x, y + 0.5);
   }
+  drawSolarPlanetLabel(ctx, body, {x, y, r});
+}
 
-  // Status readout for the selected date
+function drawSolarPlanets(frame, pos) {
+  const planetScale = Math.max(0.72, Math.min(1.15, frame.cssSize / 480));
+  for (const b of solarBodies) drawSolarPlanet(frame, b, pos, planetScale);
+}
+
+/** Status readout for the selected date. */
+function updateSolarReadout(date, align) {
   const dateLabel = el("solar-date");
   if (dateLabel) {
     const dayStr = date.toLocaleDateString("en-US", {timeZone: zone, month: "short", day: "numeric", year: "numeric"});
@@ -403,6 +420,23 @@ function drawSolar() {
     if (align.cluster) msgs.push(align.cluster.label);
     activeBox.textContent = msgs.length ? msgs.join(" · ") : "No tight alignment on this date — tap a date below or drag the slider.";
   }
+}
+
+function drawSolar() {
+  const frame = solarFrame();
+  if (!frame) return;
+  const date = solarDate();
+  const pos = solarPositions(date);
+  const align = activeSolarAlignments(pos);
+  drawSolarBackdrop(frame);
+  drawSolarClusterWedge(frame, align.cluster);
+  drawSolarBelts(frame);
+  drawSolarOrbitRings(frame);
+  drawSolarGalacticMarker(frame);
+  drawSolarAlignmentLines(frame, align.lines);
+  drawSolarSun(frame);
+  drawSolarPlanets(frame, pos);
+  updateSolarReadout(date, align);
 }
 
 function stopSolarPlay() {
