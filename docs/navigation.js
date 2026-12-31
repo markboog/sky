@@ -4,9 +4,9 @@ function showTab(name) {
     if (button.dataset.show===name) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   }
-  for (const id of ["picker","add","refresh"]) el(id).hidden=!["today","weather","sky"].includes(name);
+  // Shared header: location picker + actions stay visible on every tab.
   if (!["today","weather","sky"].includes(name)) el("manage").hidden=true;
-  text("page-title",{markets:"Markets",reading:"Reading"}[name] || "");
+  text("page-title",{today:"Today",weather:"Weather",sky:"Sky",markets:"Markets",reading:"Reading"}[name] || "");
   try { localStorage.setItem("tab",name); } catch {}
   showAgenda();
   if (name==="today") loadHistory();
