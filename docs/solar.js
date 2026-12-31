@@ -364,7 +364,8 @@ function drawSolarPlanetRing(ctx, x, y, r) {
   ctx.restore();
 }
 
-function drawSolarPlanetLabel(ctx, body, x, y, r) {
+function drawSolarPlanetLabel(ctx, body, spot) {
+  const {x, y, r} = spot;
   const label = solarLabelFor(body, r, (text, px) => {
     ctx.font = "700 " + px + "px system-ui, sans-serif";
     return ctx.measureText(text).width;
@@ -396,7 +397,7 @@ function drawSolarPlanet(frame, body, pos, planetScale) {
     ctx.arc(x + Math.cos(mRad) * (r + 6), y + Math.sin(mRad) * (r + 6), 2.6, 0, Math.PI * 2);
     ctx.fill();
   }
-  drawSolarPlanetLabel(ctx, body, x, y, r);
+  drawSolarPlanetLabel(ctx, body, {x, y, r});
 }
 
 function drawSolarPlanets(frame, pos) {
