@@ -46,6 +46,9 @@ public class Main extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
+        // OTA files are served by intercept below; a WebView cache hit
+        // would bypass it and keep showing the previous build forever.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         page.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params) {
                 if (fileCallback!=null) fileCallback.onReceiveValue(null);
@@ -82,7 +85,7 @@ public class Main extends Activity {
         });
         page.addJavascriptInterface(new Bridge(), "SkyAndroid");
         page.loadUrl("file:///android_asset/index.html");
-        checkForUpdates();
+        checkForUpdates(true, false); // cold launch always checks
         later.postDelayed(hourlyUpdate, 3600000);
     }
 
@@ -136,19 +139,33 @@ public class Main extends Activity {
 
     @Override public void onResume() {
         super.onResume();
-        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); checkForUpdates(); }
+        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); checkForUpdates(false, false); }
     }
 
     private final Runnable hourlyUpdate = new Runnable() {
-        @Override public void run() { checkForUpdates(); later.postDelayed(this, 3600000); }
+        @Override public void run() { checkForUpdates(false, false); later.postDelayed(this, 3600000); }
     };
 
     /** Web changes apply themselves; a newer APK only prompts (Android
         does not allow silent installs outside an app store). */
-    private void checkForUpdates() {
-        Update.check(this, (webUpdated, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
+    private void checkForUpdates(boolean force, boolean manual) {
+        if (manual) android.widget.Toast.makeText(this, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show();
+        Update.check(this, force, (webUpdated, currentBuild, remoteBuild, error, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
             if (isDestroyed() || isFinishing()) return;
-            if (webUpdated) page.reload();
+            if (webUpdated) {
+                page.clearCache(true);
+                page.loadUrl("file:///android_asset/index.html?build=" + remoteBuild);
+                android.widget.Toast.makeText(this, "Sky updated to web build " + remoteBuild, android.widget.Toast.LENGTH_LONG).show();
+            } else if (manual && error != null && !error.isEmpty()) {
+                android.widget.Toast.makeText(this, "Update check failed: " + error + " (web build " + currentBuild + ")", android.widget.Toast.LENGTH_LONG).show();
+            } else if (manual) {
+                // Repair a stuck cache even when the build is already current.
+                page.clearCache(true);
+                page.loadUrl("file:///android_asset/index.html?build=" + currentBuild);
+                android.widget.Toast.makeText(this, "Sky is up to date (web build " + currentBuild + ")", android.widget.Toast.LENGTH_LONG).show();
+            } else if (error != null && !error.isEmpty()) {
+                android.widget.Toast.makeText(this, "Sky update check failed: " + error, android.widget.Toast.LENGTH_LONG).show();
+            }
             int mine = 0;
             try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (Exception ignored) { }
@@ -292,6 +309,7 @@ public class Main extends Activity {
             });
         }
         @JavascriptInterface public void alerts() { sendAlerts(false); }
+        @JavascriptInterface public void checkUpdates() { runOnUiThread(() -> checkForUpdates(true, true)); }
         @JavascriptInterface public void setAlerts(String configJson) {
             runOnUiThread(() -> {
                 try {

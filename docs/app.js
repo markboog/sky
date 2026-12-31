@@ -220,6 +220,11 @@ function located(lat,lon) {
 }
 el('places').onchange = e => {selected=Number(e.target.value);save();};
 el('refresh').onclick = refresh;
+el('check-updates').onclick = () => {
+  if (native && native.checkUpdates) { text('status','Checking for updates…'); native.checkUpdates(); }
+  else if (window.skyCheckForUpdates) skyCheckForUpdates(true);
+  else text('status','Update check unavailable here.');
+};
 el('add').onclick = ()=>{el('manage').hidden=!el('manage').hidden;};
 el('gps').onclick = ()=>{
   text('status','Requesting location…');

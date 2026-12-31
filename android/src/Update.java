@@ -19,7 +19,16 @@ public class Update {
     private static final long CHECK_EVERY_MS = 15 * 60 * 1000L;
     private static final long MAX_TOTAL_BYTES = 12L * 1024 * 1024;
 
-    public interface Done { void result(boolean webUpdated, int nativeCode, String nativeName, String apkUrl); }
+    public interface Done { void result(boolean webUpdated, int currentBuild, int remoteBuild, String error, int nativeCode, String nativeName, String apkUrl); }
+
+    static int currentBuild(Context c) {
+        SharedPreferences prefs = c.getSharedPreferences("ota", Context.MODE_PRIVATE);
+        int applied = Math.max(prefs.getInt("webBuild", 0), bundledBuild(c));
+        // A recorded build with no downloaded files is not really applied
+        // (e.g. an earlier swap was lost); fall back so it re-downloads.
+        if (applied > bundledBuild(c) && override(c, "index.html") == null) return bundledBuild(c);
+        return applied;
+    }
 
     static File webDir(Context c) { return new File(c.getFilesDir(), "web"); }
 
@@ -36,33 +45,42 @@ public class Update {
         } catch (Exception e) { return 0; }
     }
 
-    /** Throttled check; call on launch, on resume, and hourly while open. */
-    static void check(Context c, Done done) {
+    /**
+     * Force (cold launch, manual button) always checks. Throttled calls
+     * (resume, hourly) skip only if a check SUCCEEDED recently: the old
+     * code stamped lastCheck before fetching and persisted it, so a
+     * force-close/reopen inside 15 minutes silently did nothing, and a
+     * failed check also consumed the whole window.
+     */
+    static void check(Context c, boolean force, Done done) {
         SharedPreferences prefs = c.getSharedPreferences("ota", Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        if (now - prefs.getLong("lastCheck", 0) < CHECK_EVERY_MS) return;
-        prefs.edit().putLong("lastCheck", now).apply();
+        if (!force && now - prefs.getLong("lastCheck", 0) < CHECK_EVERY_MS) return;
         new Thread(() -> {
-            boolean updated = false; int nativeCode = 0; String nativeName = "", apkUrl = "";
+            boolean updated = false; int nativeCode = 0, remoteBuild = 0;
+            String nativeName = "", apkUrl = "", error = "";
+            int applied = currentBuild(c);
             try {
                 JSONObject remote = new JSONObject(fetch(BASE + "version.json?t=" + now, 262144));
                 nativeCode = remote.optInt("nativeVersionCode", 0);
                 nativeName = remote.optString("nativeVersionName", "");
                 apkUrl = remote.optString("apkUrl", "");
-                int applied = Math.max(prefs.getInt("webBuild", 0), bundledBuild(c));
-                if (remote.optInt("webBuild", 0) > applied) {
-                    download(c, remote.getJSONArray("files"));
-                    prefs.edit().putInt("webBuild", remote.optInt("webBuild", 0)).apply();
+                remoteBuild = remote.optInt("webBuild", 0);
+                if (remoteBuild > applied) {
+                    download(c, remote.getJSONArray("files"), remoteBuild);
+                    prefs.edit().putInt("webBuild", remoteBuild).apply();
                     updated = true;
                 }
+                prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
             } catch (Exception e) {
-                android.util.Log.i("Sky", "OTA check skipped: " + e.getClass().getSimpleName());
+                error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                android.util.Log.i("Sky", "OTA check failed: " + error);
             }
-            done.result(updated, nativeCode, nativeName, apkUrl);
+            done.result(updated, updated ? remoteBuild : applied, remoteBuild, error, nativeCode, nativeName, apkUrl);
         }, "sky-ota").start();
     }
 
-    private static void download(Context c, JSONArray files) throws Exception {
+    private static void download(Context c, JSONArray files, int build) throws Exception {
         File tmp = new File(c.getFilesDir(), "web-tmp");
         delete(tmp); if (!tmp.mkdirs()) throw new IOException("mkdir");
         long total = 0;
@@ -73,9 +91,9 @@ public class Update {
                 if (!name.matches("[A-Za-z0-9._-]+")) throw new IOException("bad name");
                 total += f.getLong("size");
                 if (total > MAX_TOTAL_BYTES) throw new IOException("too large");
-                byte[] data = fetchBytes(BASE + name, f.getLong("size"));
+                byte[] data = fetchBytes(BASE + name + "?v=" + build, f.getLong("size"));
                 if (data.length != f.getLong("size") || !sha256(data).equals(f.getString("sha256")))
-                    throw new IOException("verify " + name);
+                    throw new IOException("verify failed: " + name);
                 try (FileOutputStream out = new FileOutputStream(new File(tmp, name))) { out.write(data); }
             }
             if (!new File(tmp, "index.html").isFile()) throw new IOException("no index");
@@ -96,7 +114,7 @@ public class Update {
         conn.setConnectTimeout(10000); conn.setReadTimeout(20000);
         conn.setRequestProperty("User-Agent", "SkyWeather OTA");
         try {
-            if (conn.getResponseCode() != 200) throw new IOException("http");
+            if (conn.getResponseCode() != 200) throw new IOException("http " + conn.getResponseCode() + " " + url);
             try (InputStream in = conn.getInputStream()) { return readBytes(in, cap); }
         } finally { conn.disconnect(); }
     }
