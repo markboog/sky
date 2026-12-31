@@ -145,3 +145,22 @@ test("OTA manifest hashes match the web files and update logic is sane",()=>{
   assert.equal(box.due(1000,2000,3600000),false);
   assert.equal(box.newer(3,2),true); assert.equal(box.newer(2,2),false);
 });
+
+test("compass arrows use relative bearing and real device headings",()=>{
+  const box=vm.createContext({});
+  vm.runInContext(source("compass.js")+";this.rel=compassRelative;this.head=compassHeadingFrom;this.smooth=compassSmooth;this.delta=compassDelta",box);
+  assert.equal(box.rel(90,90),0);          // facing it: arrow straight up
+  assert.equal(box.rel(90,0),90);          // facing north, object east: arrow right
+  assert.equal(box.rel(0,90),270);
+  assert.equal(box.head({webkitCompassHeading:45}),45);          // iOS
+  assert.equal(box.head({absolute:true,alpha:270}),90);          // Android absolute
+  assert.equal(box.head({alpha:270}),null);                      // relative alpha is not a compass
+  assert.equal(box.head({webkitCompassHeading:350},90),80);      // screen rotation applied
+  assert.ok(box.smooth(350,10)>350);                             // eases across north, shortest arc
+  assert.equal(box.delta(350,10),20);
+  const code=source("compass.js");
+  assert.match(code,/requestPermission/); assert.match(code,/compass-arrows/);
+  assert.match(source("app.js"),/compassDecorate\(s,p\)/); assert.match(code,/compassArrow\(v\.azimuth/);
+  assert.match(source("passes.js"),/compassArrow\(pass\.azimuth/);
+  assert.match(source("details.js"),/compassArrow\(w\.azimuth/);
+});

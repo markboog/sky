@@ -89,7 +89,7 @@ function visiblePasses(group,records,p,now) {
       const height=view.elevation/rad;
       if(height<15) continue;
       if(!window || ms-window.end>step) {
-        window={start:ms,end:ms,peak:height,direction:directions[Math.round(view.azimuth/rad/45)%8],count:1};
+        window={start:ms,end:ms,peak:height,azimuth:Math.round(view.azimuth/rad),direction:directions[Math.round(view.azimuth/rad/45)%8],count:1};
         windows.push(window);
       }
       window.end=ms;
@@ -134,7 +134,7 @@ async function loadPasses(p) {
       const date=document.createElement("span");
       date.textContent=time(pass.start,true)+" · "+Math.round(pass.peak)+"° max";
       const name=document.createElement("span");
-      name.append(icon("satellite"),label);
+      name.append(icon("satellite"),label,compassArrow(pass.azimuth,label));
       timed(date,pass.start,pass.end);
       row.append(name,date);
       box.append(row);
