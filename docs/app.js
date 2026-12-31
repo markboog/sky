@@ -97,8 +97,8 @@ function render(p, weather) {
   ['sunrise','sunset','crescent','crescent'].forEach((name,i)=>{
     const row=el('times').children[i];
     row.firstChild.prepend(icon(name));
-    const az=s[['sunriseAzimuth','sunsetAzimuth','moonriseAzimuth','moonsetAzimuth'][i]];
-    if (az!==undefined) row.firstChild.append(compassArrow(az,row.firstChild.textContent));
+    const when=s[['sunrise','sunset','moonrise','moonset'][i]];
+    if (when) row.firstChild.append(compassArrow(where(['Sun','Sun','Moon','Moon'][i],p,when).azimuth,row.firstChild.textContent));
     timed(row.lastChild,s[['sunrise','sunset','moonrise','moonset'][i]]);
   });
   rows('planets',s.planets.map(v=>[v.body+' · '+v.direction,time(v.from)+' – '+time(v.until)]));

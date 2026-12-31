@@ -20,9 +20,6 @@ function sky(lat, lon, timestamp) {
   result.sunset = rise('Sun', -1);
   result.moonrise = rise('Moon', 1);
   result.moonset = rise('Moon', -1);
-  [['sunrise','Sun'],['sunset','Sun'],['moonrise','Moon'],['moonset','Moon']].forEach(function(pair){
-    if (result[pair[0]]) result[pair[0]+'Azimuth'] = Math.round(position(pair[1],new Date(result[pair[0]])).azimuth);
-  });
   var dirs = ['N','NE','E','SE','S','SW','W','NW'];
   var bodies = ['Mercury','Venus','Mars','Jupiter','Saturn'];
   var night = [];

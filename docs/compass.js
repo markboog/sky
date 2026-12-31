@@ -21,25 +21,29 @@ try { compassState.enabled=localStorage.getItem("compass-arrows")!=="off"; } cat
 function compassScreenAngle() {
   return (typeof screen!=="undefined" && screen.orientation && Number(screen.orientation.angle)) || 0;
 }
+function compassStatusText(live) {
+  if (!compassState.supported) return "No compass on this device";
+  if (!compassState.enabled) return "Arrows off";
+  if (!live) return "Tap the compass to allow motion access";
+  const facing=["N","NE","E","SE","S","SW","W","NW"][Math.round(compassState.heading/45)%8];
+  return "Facing "+facing+" · arrows line up as you turn";
+}
+function compassPaintArrow(arrow,live) {
+  const azimuth=Number(arrow.dataset.azimuth);
+  if (!Number.isFinite(azimuth)) return;
+  const relative=live ? compassRelative(azimuth,compassState.shown ?? compassState.heading) : azimuth;
+  arrow.style.transform=`rotate(${relative}deg)`;
+  arrow.classList.toggle("aligned",live && Math.abs(compassDelta(0,relative))<=10);
+}
 function compassPaint() {
-  const arrows=document.querySelectorAll(".compass-arrow");
   const live=compassState.enabled && compassState.heading!==null;
   document.body.classList.toggle("compass-live",live);
   document.body.classList.toggle("compass-off",!compassState.enabled);
-  for (const arrow of arrows) {
-    const azimuth=Number(arrow.dataset.azimuth);
-    if (!Number.isFinite(azimuth)) continue;
-    const relative=live ? compassRelative(azimuth,compassState.shown ?? compassState.heading) : azimuth;
-    arrow.style.transform=`rotate(${relative}deg)`;
-    arrow.classList.toggle("aligned",live && Math.abs(compassDelta(0,relative))<=10);
-  }
+  document.querySelectorAll(".compass-arrow").forEach(arrow=>compassPaintArrow(arrow,live));
   const dial=document.querySelector(".compass-dial-needle");
   if (dial && live) dial.style.transform=`rotate(${-compassState.shown}deg)`;
   const status=document.querySelector(".compass-status");
-  if (status) status.textContent=!compassState.supported ? "No compass on this device"
-    : !compassState.enabled ? "Arrows off"
-    : live ? "Facing "+["N","NE","E","SE","S","SW","W","NW"][Math.round(compassState.heading/45)%8]+" · arrows line up as you turn"
-    : "Tap the compass to allow motion access";
+  if (status) status.textContent=compassStatusText(live);
 }
 let compassFrame=0;
 function compassTick() {
