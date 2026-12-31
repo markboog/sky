@@ -102,3 +102,26 @@ test("collapsible section keys stay stable regardless of dynamic heading pills",
   assert.equal(box.sectionKey("","markets","Americas"),"markets:americas");
   assert.equal(box.sectionKey("","sky","Moon & sun"),"sky:moon-sun");
 });
+test("solar labels fit inside planets, speed steps and date jump offsets work",()=>{
+  const code=source("solar.js"), box=vm.createContext({Date});
+  vm.runInContext(code.slice(0,code.indexOf("// Deterministic seeded"))+";this.bodies=solarBodies;this.label=solarLabelFor;this.color=solarLabelColor;this.step=solarSpeedStep;this.off=solarOffsetForDate",box);
+  const measure=(text,px)=>text.length*px*0.6;
+  const jup=box.bodies.find(b=>b.name==="Jupiter"), merc=box.bodies.find(b=>b.name==="Mercury");
+  // Full name inside when it fits readably; otherwise unique initials inside.
+  assert.equal(box.label(jup,40,measure).text,"Jupiter");
+  assert.equal(box.label(merc,merc.size,measure).text,"Me");
+  assert.ok(box.bodies.every(b=>b.size>=7.5),"planets scaled up");
+  assert.equal(new Set(box.bodies.map(b=>b.short)).size,9,"initials unique");
+  assert.equal(box.color("#f0d399"),"#17233a");
+  assert.equal(box.color("#5a86ff"),"#ffffff");
+  assert.equal(box.step(0.25),0.5); assert.equal(box.step(1),2);
+  assert.equal(box.step(4),8); assert.equal(box.step(16),32);
+  assert.equal(box.step("bogus"),2);
+  const base=Date.UTC(2026,11,30,18,0,0);
+  assert.equal(box.off(base,"2026-12-30"),0);
+  assert.equal(box.off(base,"2027-01-29"),30);
+  assert.equal(box.off(base,"2026-12-01"),-29);
+  assert.equal(box.off(base,"not-a-date"),null);
+  assert.match(code,/solar-jump-days/); assert.match(code,/solar-jump-date/);
+  assert.match(code,/solar-speed/); assert.match(code,/Reset to today/);
+});
