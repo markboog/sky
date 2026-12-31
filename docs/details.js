@@ -53,7 +53,8 @@ function grid(pairs) {
   const box=part("dl","","grid");
   for (const [name,value] of pairs) if (value!==undefined && value!==null && value!=="") {
     const cell=part("div","");
-    cell.append(part("dt",name),part("dd",value));
+    const dd=part("dd",""); if (value instanceof Node) dd.append(value); else dd.textContent=value;
+    cell.append(part("dt",name),dd);
     box.append(cell);
   }
   return box;
@@ -89,20 +90,21 @@ function where(body, p, at) {
   const A=Astronomy, observer=new A.Observer(p.lat,p.lon,0), date=new Date(at);
   const ofDate=A.Equator(body,date,observer,true,true), sky=A.Horizon(date,observer,ofDate.ra,ofDate.dec,"normal");
   const j2000=A.Equator(body,date,observer,false,true);
-  return {height:sky.altitude,direction:compass(sky.azimuth),distance:ofDate.dist,stars:A.Constellation(j2000.ra,j2000.dec).name};
+  return {height:sky.altitude,azimuth:sky.azimuth,direction:compass(sky.azimuth),distance:ofDate.dist,stars:A.Constellation(j2000.ra,j2000.dec).name};
 }
 const position=w=>w.height>0 ? Math.round(w.height)+"° up in the "+w.direction : "Below the horizon";
+const withArrow=(words,w)=>{const box=part("span",words); if (w.height>0) box.append(compassArrow(w.azimuth,w.direction)); return box;};
 function planetDetails(panel, body, p, from, until) {
   const A=Astronomy, now=where(body,p,Date.now()), top=A.SearchHourAngle(body,new A.Observer(p.lat,p.lon,0),0,new Date(from));
   const mag=A.Illumination(body,new Date()).mag, peak=+top.time.date;
-  panel.append(grid([["Right now",position(now)],["Highest",peak<=until ? time(peak)+", "+Math.round(top.hor.altitude)+"° up" : null],["Constellation",now.stars],
+  panel.append(grid([["Right now",withArrow(position(now),now)],["Highest",peak<=until ? time(peak)+", "+Math.round(top.hor.altitude)+"° up" : null],["Constellation",now.stars],
     ["Distance",miles(now.distance)],["Its light takes",now.distance*499.005<3600 ? Math.round(now.distance*499.005/60)+" minutes to reach you" : (now.distance*499.005/3600).toFixed(1)+" hours to reach you"],
     ["Brightness",mag<-3?"Brighter than any star":mag<0?"As bright as the brightest stars":mag<1.5?"Easy to spot":"Look in a dark sky"]]),factLine(factFor(body)));
 }
 function moonDetails(panel, p) {
   const A=Astronomy, w=where("Moon",p,Date.now()), day=ms=>new Date(ms).toLocaleDateString("en-US",{timeZone:zone,weekday:"short",month:"short",day:"numeric"});
   const next=angle=>day(+A.SearchMoonPhase(angle,new Date(),40).date);
-  panel.append(grid([["Right now",position(w)],["Distance",miles(w.distance)],["Constellation",w.stars],["Next new moon",next(0)],["Next full moon",next(180)]]),factLine(factFor("Moon")));
+  panel.append(grid([["Right now",withArrow(position(w),w)],["Distance",miles(w.distance)],["Constellation",w.stars],["Next new moon",next(0)],["Next full moon",next(180)]]),factLine(factFor("Moon")));
 }
 /** The eight main shapes of this month in order, with tonight marked, so the direction of change is clear. */
 function moonMonth(angle) {
@@ -139,7 +141,8 @@ function skyDetails(s, p) {
   const near=[["Sun"],["Sun"],["Moon","Rise"],["Moon","Rise"]];
   Array.from(el("times").querySelectorAll(":scope > .row")).forEach((row,i)=>expandable(row,panel=>{
     const [body,fact]=near[i], w=where(body,p,[s.sunrise,s.sunset,s.moonrise,s.moonset][i]);
-    panel.append(grid([["Look toward the",w.direction],["The "+body+" now",position(where(body,p,Date.now()))]]),factLine(factFor(fact || body)));
+    const nowW=where(body,p,Date.now());
+    panel.append(grid([["Look toward the",withArrow(w.direction,{...w,height:1})],["The "+body+" now",withArrow(position(nowW),nowW)]]),factLine(factFor(fact || body)));
   }));
   Array.from(el("planets").querySelectorAll(":scope > .row")).forEach((row,i)=>expandable(row,panel=>planetDetails(panel,s.planets[i].body,p,s.planets[i].from,s.planets[i].until)));
   Array.from(el("events").querySelectorAll(":scope > .row")).forEach((row,i)=>expandable(row,panel=>panel.append(factLine(eventFact(s.events[i].name)))));
