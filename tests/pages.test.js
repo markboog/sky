@@ -174,9 +174,9 @@ test("OTA force check, manual button, and cache bypass are wired",()=>{
   assert.match(update,/name \+ "\?v=" \+ build/);              // CDN cache-bust per build
   assert.match(main,/checkForUpdates\(true, false\).*cold launch/);
   assert.match(main,/LOAD_NO_CACHE/);                            // intercept cannot be bypassed by cache
-  assert.match(main,/clearCache\(true\)/);
+  assert.match(update,/clearCache\(true\)/);
   assert.match(main,/checkUpdates\(\)/);                        // bridge for the button
-  assert.match(main,/up to date \(web build/);
+  assert.match(update,/up to date \(web build/);
   assert.match(source("index.html"),/id="check-updates"/);
   assert.match(source("app.js"),/native\.checkUpdates/);
   assert.match(source("update.js"),/skyCheckForUpdates/);

@@ -19,7 +19,28 @@ public class Update {
     private static final long CHECK_EVERY_MS = 15 * 60 * 1000L;
     private static final long MAX_TOTAL_BYTES = 12L * 1024 * 1024;
 
-    public interface Done { void result(boolean webUpdated, int currentBuild, int remoteBuild, String error, int nativeCode, String nativeName, String apkUrl); }
+    public static class Result {
+        boolean webUpdated; int currentBuild, remoteBuild, nativeCode;
+        String error = "", nativeName = "", apkUrl = "";
+    }
+    public interface Done { void result(Result r); }
+
+    /** Toast + cache-busting reload, kept here so Main stays cohesive. */
+    static void report(android.app.Activity a, android.webkit.WebView page, boolean manual, Result r) {
+        boolean failed = r.error != null && !r.error.isEmpty();
+        if (r.webUpdated) { reload(page, r.remoteBuild); toast(a, "Sky updated to web build " + r.remoteBuild); return; }
+        if (failed) { toast(a, "Sky update check failed: " + r.error + " (web build " + r.currentBuild + ")"); return; }
+        if (!manual) return;
+        reload(page, r.currentBuild); // repair a stuck cache even when current
+        toast(a, "Sky is up to date (web build " + r.currentBuild + ")");
+    }
+    private static void reload(android.webkit.WebView page, int build) {
+        page.clearCache(true);
+        page.loadUrl("file:///android_asset/index.html?build=" + build);
+    }
+    private static void toast(android.app.Activity a, String words) {
+        android.widget.Toast.makeText(a, words, android.widget.Toast.LENGTH_LONG).show();
+    }
 
     static int currentBuild(Context c) {
         SharedPreferences prefs = c.getSharedPreferences("ota", Context.MODE_PRIVATE);
@@ -57,26 +78,26 @@ public class Update {
         long now = System.currentTimeMillis();
         if (!force && now - prefs.getLong("lastCheck", 0) < CHECK_EVERY_MS) return;
         new Thread(() -> {
-            boolean updated = false; int nativeCode = 0, remoteBuild = 0;
-            String nativeName = "", apkUrl = "", error = "";
+            Result r = new Result();
             int applied = currentBuild(c);
             try {
                 JSONObject remote = new JSONObject(fetch(BASE + "version.json?t=" + now, 262144));
-                nativeCode = remote.optInt("nativeVersionCode", 0);
-                nativeName = remote.optString("nativeVersionName", "");
-                apkUrl = remote.optString("apkUrl", "");
-                remoteBuild = remote.optInt("webBuild", 0);
-                if (remoteBuild > applied) {
-                    download(c, remote.getJSONArray("files"), remoteBuild);
-                    prefs.edit().putInt("webBuild", remoteBuild).apply();
-                    updated = true;
+                r.nativeCode = remote.optInt("nativeVersionCode", 0);
+                r.nativeName = remote.optString("nativeVersionName", "");
+                r.apkUrl = remote.optString("apkUrl", "");
+                r.remoteBuild = remote.optInt("webBuild", 0);
+                if (r.remoteBuild > applied) {
+                    download(c, remote.getJSONArray("files"), r.remoteBuild);
+                    prefs.edit().putInt("webBuild", r.remoteBuild).apply();
+                    r.webUpdated = true;
                 }
                 prefs.edit().putLong("lastCheck", System.currentTimeMillis()).apply();
             } catch (Exception e) {
-                error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                android.util.Log.i("Sky", "OTA check failed: " + error);
+                r.error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                android.util.Log.i("Sky", "OTA check failed: " + r.error);
             }
-            done.result(updated, updated ? remoteBuild : applied, remoteBuild, error, nativeCode, nativeName, apkUrl);
+            r.currentBuild = r.webUpdated ? r.remoteBuild : applied;
+            done.result(r);
         }, "sky-ota").start();
     }
 

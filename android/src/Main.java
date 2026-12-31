@@ -150,21 +150,21 @@ public class Main extends Activity {
         does not allow silent installs outside an app store). */
     private void checkForUpdates(boolean force, boolean manual) {
         if (manual) android.widget.Toast.makeText(this, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show();
-        Update.check(this, force, (webUpdated, currentBuild, remoteBuild, error, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
+        Update.check(this, force, r -> runOnUiThread(() -> {
             if (isDestroyed() || isFinishing()) return;
-            reportUpdate(manual, webUpdated, currentBuild, remoteBuild, error);
+            Update.report(this, page, manual, r);
             int mine = 0;
             try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (Exception ignored) { }
             android.content.SharedPreferences prefs = getSharedPreferences("ota", MODE_PRIVATE);
-            if (nativeCode > mine && nativeCode != prefs.getInt("promptedNative", 0)
-                    && apkUrl != null && apkUrl.startsWith("https://github.com/markboog/sky/")) {
-                prefs.edit().putInt("promptedNative", nativeCode).apply();
+            if (r.nativeCode > mine && r.nativeCode != prefs.getInt("promptedNative", 0)
+                    && r.apkUrl != null && r.apkUrl.startsWith("https://github.com/markboog/sky/")) {
+                prefs.edit().putInt("promptedNative", r.nativeCode).apply();
                 new android.app.AlertDialog.Builder(this)
                     .setTitle("Sky update available")
-                    .setMessage("Version " + nativeName + " changes the Android app itself, so it needs a one-tap install. Web-only changes already update automatically.")
+                    .setMessage("Version " + r.nativeName + " changes the Android app itself, so it needs a one-tap install. Web-only changes already update automatically.")
                     .setPositiveButton("Download", (d, w) -> {
-                        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(apkUrl))); }
+                        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(r.apkUrl))); }
                         catch (android.content.ActivityNotFoundException ignored) { }
                     })
                     .setNegativeButton("Later", null).show();
@@ -173,21 +173,6 @@ public class Main extends Activity {
     }
 
 
-    private void toast(String words) {
-        android.widget.Toast.makeText(this, words, android.widget.Toast.LENGTH_LONG).show();
-    }
-    private void reloadBuild(int build) {
-        page.clearCache(true);
-        page.loadUrl("file:///android_asset/index.html?build=" + build);
-    }
-    private void reportUpdate(boolean manual, boolean webUpdated, int currentBuild, int remoteBuild, String error) {
-        boolean failed = error != null && !error.isEmpty();
-        if (webUpdated) { reloadBuild(remoteBuild); toast("Sky updated to web build " + remoteBuild); return; }
-        if (failed) { toast("Sky update check failed: " + error + " (web build " + currentBuild + ")"); return; }
-        if (!manual) return;
-        reloadBuild(currentBuild); // repair a stuck cache even when current
-        toast("Sky is up to date (web build " + currentBuild + ")");
-    }
     /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
     private void keepCalendars() {
         pool.execute(() -> {
