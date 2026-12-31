@@ -1,5 +1,5 @@
 {
- "webBuild": 7,
+ "webBuild": 9,
  "nativeVersionCode": 17,
  "nativeVersionName": "1.10.0",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -41,8 +41,8 @@
   },
   {
    "name": "app.js",
-   "size": 11480,
-   "sha256": "28710773cd3eb0be911fb2ef19cf18e10b8ef9f03fbbf8abab996d16f57fd873"
+   "size": 11542,
+   "sha256": "bd7ed2e8752a3eeb42bdf08e612178630432640ed1cd502b2a846a463ddf1288"
   },
   {
    "name": "astronomy.js",
@@ -101,8 +101,8 @@
   },
   {
    "name": "index.html",
-   "size": 10146,
-   "sha256": "064570f09377449702866ac16bba8df7b55c464cc3366f812671ca357d7851ca"
+   "size": 10276,
+   "sha256": "7d3741cfd4ca3fd1de57e73af29ca45c58e1685ad635f916e1932d3126c47451"
   },
   {
    "name": "manifest.webmanifest",
@@ -116,8 +116,8 @@
   },
   {
    "name": "navigation.js",
-   "size": 4383,
-   "sha256": "1715e5749e2505dad9e6e83a9cb5e99c1fef57f587e2b68068de895e775310da"
+   "size": 4394,
+   "sha256": "00a12416f5def68aed50bf242f8b8f76cccd87670a4f6259edac7b62e8b5c6dd"
   },
   {
    "name": "outlets.js",
@@ -128,6 +128,11 @@
    "name": "passes.js",
    "size": 6093,
    "sha256": "e34d5cb240265dcde6b721b9d559150c69497f0546c2f2331dd2702294fa7509"
+  },
+  {
+   "name": "pull-refresh.js",
+   "size": 1791,
+   "sha256": "885a166d6e02a513dadee41a3a84acafc2bc8073e14d7619a6c5e556ce0c5b55"
   },
   {
    "name": "reading.js",
@@ -151,8 +156,8 @@
   },
   {
    "name": "sky.css",
-   "size": 29994,
-   "sha256": "59f2de71d7a5052c2d679f6d2274350b787706467b00d72bb030fbf3b8192597"
+   "size": 30636,
+   "sha256": "b6bb585bf2af376a3340a58a64f58460fe95604c80b7b1565645dd59665b8876"
   },
   {
    "name": "sky.js",
@@ -166,8 +171,8 @@
   },
   {
    "name": "sw.js",
-   "size": 1298,
-   "sha256": "da322d61cf358ee84f3dfc03ce784b2fad772138113acfe84ae4e8f847a73fdd"
+   "size": 1316,
+   "sha256": "18ffa3d8baf69b62139e4250011b8c9b8351d770d605236321b0c4c634cfe7b1"
   },
   {
    "name": "today.js",
