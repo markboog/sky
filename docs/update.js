@@ -7,8 +7,14 @@ function skyUpdateDue(last,now,intervalMs){return !last||now-last>=intervalMs;}
 function skyNewerBuild(remote,local){return Number(remote)>Number(local||0);}
 if(typeof window!=='undefined'&&location.protocol==='https:'){
   const KEY='skyWebBuild',CHECK='skyWebChecked',HOUR=3600000;
+  const say=words=>{const el=document.getElementById('status');if(el)el.textContent=words;};
+  async function applyUpdate(build){
+    localStorage.setItem(KEY,String(build));
+    say('Updating to web build '+build+'…');
+    if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}
+    location.reload();
+  }
   async function checkSkyUpdate(force){
-    const status=document.getElementById('status');
     try{
       const now=Date.now();
       if(!force&&!skyUpdateDue(Number(localStorage.getItem(CHECK)||0),now,HOUR))return;
@@ -17,15 +23,9 @@ if(typeof window!=='undefined'&&location.protocol==='https:'){
       const remote=await res.json();
       localStorage.setItem(CHECK,String(now));
       const local=Number(localStorage.getItem(KEY)||0);
-      if(skyNewerBuild(remote.webBuild,local)){
-        localStorage.setItem(KEY,String(remote.webBuild));
-        if(status)status.textContent='Updating to web build '+remote.webBuild+'…';
-        if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}
-        location.reload();
-      }else if(force&&status){
-        status.textContent='Sky is up to date (web build '+(local||remote.webBuild)+').';
-      }
-    }catch(e){ if(force&&status)status.textContent='Update check failed: '+e.message; }
+      if(skyNewerBuild(remote.webBuild,local))return applyUpdate(remote.webBuild);
+      if(force)say('Sky is up to date (web build '+(local||remote.webBuild)+').');
+    }catch(e){ if(force)say('Update check failed: '+e.message); }
   }
   window.skyCheckForUpdates=checkSkyUpdate;
   if(!window.SkyAndroid){

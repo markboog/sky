@@ -152,20 +152,7 @@ public class Main extends Activity {
         if (manual) android.widget.Toast.makeText(this, "Checking for updates…", android.widget.Toast.LENGTH_SHORT).show();
         Update.check(this, force, (webUpdated, currentBuild, remoteBuild, error, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
             if (isDestroyed() || isFinishing()) return;
-            if (webUpdated) {
-                page.clearCache(true);
-                page.loadUrl("file:///android_asset/index.html?build=" + remoteBuild);
-                android.widget.Toast.makeText(this, "Sky updated to web build " + remoteBuild, android.widget.Toast.LENGTH_LONG).show();
-            } else if (manual && error != null && !error.isEmpty()) {
-                android.widget.Toast.makeText(this, "Update check failed: " + error + " (web build " + currentBuild + ")", android.widget.Toast.LENGTH_LONG).show();
-            } else if (manual) {
-                // Repair a stuck cache even when the build is already current.
-                page.clearCache(true);
-                page.loadUrl("file:///android_asset/index.html?build=" + currentBuild);
-                android.widget.Toast.makeText(this, "Sky is up to date (web build " + currentBuild + ")", android.widget.Toast.LENGTH_LONG).show();
-            } else if (error != null && !error.isEmpty()) {
-                android.widget.Toast.makeText(this, "Sky update check failed: " + error, android.widget.Toast.LENGTH_LONG).show();
-            }
+            reportUpdate(manual, webUpdated, currentBuild, remoteBuild, error);
             int mine = 0;
             try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (Exception ignored) { }
@@ -185,6 +172,22 @@ public class Main extends Activity {
         }));
     }
 
+
+    private void toast(String words) {
+        android.widget.Toast.makeText(this, words, android.widget.Toast.LENGTH_LONG).show();
+    }
+    private void reloadBuild(int build) {
+        page.clearCache(true);
+        page.loadUrl("file:///android_asset/index.html?build=" + build);
+    }
+    private void reportUpdate(boolean manual, boolean webUpdated, int currentBuild, int remoteBuild, String error) {
+        boolean failed = error != null && !error.isEmpty();
+        if (webUpdated) { reloadBuild(remoteBuild); toast("Sky updated to web build " + remoteBuild); return; }
+        if (failed) { toast("Sky update check failed: " + error + " (web build " + currentBuild + ")"); return; }
+        if (!manual) return;
+        reloadBuild(currentBuild); // repair a stuck cache even when current
+        toast("Sky is up to date (web build " + currentBuild + ")");
+    }
     /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
     private void keepCalendars() {
         pool.execute(() -> {
