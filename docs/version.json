@@ -1,5 +1,5 @@
 {
- "webBuild": 6,
+ "webBuild": 7,
  "nativeVersionCode": 17,
  "nativeVersionName": "1.10.0",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -61,8 +61,8 @@
   },
   {
    "name": "compass.js",
-   "size": 7556,
-   "sha256": "610802c2a92956f8beb7ae6d9ed2430b595e7531130dce6de83571481aa029a0"
+   "size": 7601,
+   "sha256": "608df7e0cea2a8f8cfd3967aa0b8abc098701d0d314da8cbcff522e13a6861dd"
   },
   {
    "name": "conditions.js",

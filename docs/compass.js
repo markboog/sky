@@ -67,8 +67,9 @@ async function compassPermission() {
   try { return await request.call(window.DeviceOrientationEvent)==="granted"; }
   catch { return false; }
 }
+const compassCanStart=()=>compassState.supported && !compassState.listening && compassState.enabled;
 async function compassStart() {
-  if (!compassState.supported || compassState.listening || !compassState.enabled) { compassPaint(); return; }
+  if (!compassCanStart()) { compassPaint(); return; }
   if (!await compassPermission()) { compassPaint(); return; }
   compassState.listening=true;
   window.addEventListener("deviceorientationabsolute",compassOnEvent,true);
