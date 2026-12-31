@@ -160,7 +160,7 @@ test("compass arrows use relative bearing and real device headings",()=>{
   assert.equal(box.delta(350,10),20);
   const code=source("compass.js");
   assert.match(code,/requestPermission/); assert.match(code,/compass-arrows/);
-  assert.match(source("app.js"),/compassArrow\(v\.azimuth/);
+  assert.match(source("app.js"),/compassDecorate\(s,p\)/); assert.match(code,/compassArrow\(v\.azimuth/);
   assert.match(source("passes.js"),/compassArrow\(pass\.azimuth/);
   assert.match(source("details.js"),/compassArrow\(w\.azimuth/);
 });
