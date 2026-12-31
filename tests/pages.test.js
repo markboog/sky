@@ -125,3 +125,23 @@ test("solar labels fit inside planets, speed steps and date jump offsets work",(
   assert.match(code,/solar-jump-days/); assert.match(code,/solar-jump-date/);
   assert.match(code,/solar-speed/); assert.match(code,/Reset to today/);
 });
+
+test("OTA manifest hashes match the web files and update logic is sane",()=>{
+  const crypto=require("node:crypto");
+  const manifest=JSON.parse(source("version.json"));
+  assert.ok(manifest.webBuild>=1);
+  assert.equal(manifest.nativeVersionCode,17);
+  for(const f of manifest.files){
+    const data=fs.readFileSync(path.join(__dirname,"../docs",f.name));
+    assert.equal(data.length,f.size,f.name);
+    assert.equal(crypto.createHash("sha256").update(data).digest("hex"),f.sha256,f.name);
+  }
+  const listed=new Set(manifest.files.map(f=>f.name));
+  for(const name of fs.readdirSync(path.join(__dirname,"../docs")))
+    if(name!=="version.json") assert.ok(listed.has(name),name+" missing from version.json; run node scripts/version.mjs");
+  const box=vm.createContext({});
+  vm.runInContext(source("update.js")+";this.due=skyUpdateDue;this.newer=skyNewerBuild",box);
+  assert.equal(box.due(0,1000,3600000),true);
+  assert.equal(box.due(1000,2000,3600000),false);
+  assert.equal(box.newer(3,2),true); assert.equal(box.newer(2,2),false);
+});

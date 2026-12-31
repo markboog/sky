@@ -1,0 +1,178 @@
+{
+ "webBuild": 2,
+ "nativeVersionCode": 17,
+ "nativeVersionName": "1.10.0",
+ "apkUrl": "https://github.com/markboog/sky/releases/latest",
+ "files": [
+  {
+   "name": "Jupiter.jpg",
+   "size": 30422,
+   "sha256": "c56a72cbdd488b79478d1b41c8c7d3a658728db0cc50d029cf218c49e272aa94"
+  },
+  {
+   "name": "Mars.jpg",
+   "size": 137038,
+   "sha256": "c1c6753f139ea9650afba4bd006597ce7bfb43ed738e2dc42b7c05b2d6cc2572"
+  },
+  {
+   "name": "Mercury.jpg",
+   "size": 121889,
+   "sha256": "12274f4a472523c57da0a783d157132f52d1b6b419115c1c87d8b372df91bc19"
+  },
+  {
+   "name": "Moon.jpg",
+   "size": 176055,
+   "sha256": "6c5e680476b1bfe6844a2bf65dfc67df03a7b700f729483e0ab2ce2f4722abfd"
+  },
+  {
+   "name": "Saturn.jpg",
+   "size": 21253,
+   "sha256": "7b3702eed2c6db611b8fe528034a9c2f16284e2d817429779a184c1f98d6ba8a"
+  },
+  {
+   "name": "Venus.jpg",
+   "size": 16762,
+   "sha256": "ff1618fc5bd5979599a929f46d39760cedc72d79f75e9f3b45b7faa5fb531db8"
+  },
+  {
+   "name": "alerts.js",
+   "size": 4356,
+   "sha256": "5c2aaa730209d7b2554e12d598be0ed7dccdd7c3659ffcd58e112b7f48f32f53"
+  },
+  {
+   "name": "app.js",
+   "size": 11456,
+   "sha256": "9ef7f574c1f675ad304af83f13eec3dc9a07c9ac67e393e51524a8337ecf9efe"
+  },
+  {
+   "name": "astronomy.js",
+   "size": 116424,
+   "sha256": "f41139a87941ea017ab902b954c9389fa27ea72083d7fab4971756d7769d14e6"
+  },
+  {
+   "name": "calendar.js",
+   "size": 9194,
+   "sha256": "640b5844b75614591ac78a98cd8725ffe150ba0a27ba51c9bd6c028eebfeedce"
+  },
+  {
+   "name": "collapse.js",
+   "size": 3479,
+   "sha256": "6963b160bbfab5ae7fe8376759f637708c0bfced62e8369751fddc91a5cb9579"
+  },
+  {
+   "name": "conditions.js",
+   "size": 15087,
+   "sha256": "941ba8fb954a7fecef0d86212ee7f498c506acf192f29feed835afd2a7ea2cc1"
+  },
+  {
+   "name": "details.js",
+   "size": 11214,
+   "sha256": "e831741421af2d89da857bafe70cf8bbb2055dc3a1c1e0fe354007316a329014"
+  },
+  {
+   "name": "happenings.js",
+   "size": 9956,
+   "sha256": "f8f10316517dd24e46fc62c0268c84597df21d743533dca7ea7662848ff71f3d"
+  },
+  {
+   "name": "ical-LICENSE.txt",
+   "size": 16725,
+   "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+  },
+  {
+   "name": "ical.js",
+   "size": 91724,
+   "sha256": "74b6aa16936daa102ca216a29c8c25b53468762dd793bd9b106074aaa7961c65"
+  },
+  {
+   "name": "icon.png",
+   "size": 7596,
+   "sha256": "db073d8fb3eac1a586350b11f1b5fb1f227ce48059a9b4cdc569104c8ff6f802"
+  },
+  {
+   "name": "icons.js",
+   "size": 7881,
+   "sha256": "dcb1d416d3827d566a7b6a4e27eca30a73a37284562cc1734f2b222558f6b35f"
+  },
+  {
+   "name": "index.html",
+   "size": 10105,
+   "sha256": "3b3c438a0566dbadc052ca5f208ccd635d5d6eec74a321ecc2b9f212e5f5fdaa"
+  },
+  {
+   "name": "manifest.webmanifest",
+   "size": 203,
+   "sha256": "63e1781bda0dfb4f0dcd47b231f0a7c76165cad2ec7d6a489b710f54ab5e4f60"
+  },
+  {
+   "name": "markets.js",
+   "size": 10290,
+   "sha256": "f7af1813553e32a0ff4f52ec3c033f46fb742e51c3d817cfe1f9ba7135398c42"
+  },
+  {
+   "name": "navigation.js",
+   "size": 4383,
+   "sha256": "1715e5749e2505dad9e6e83a9cb5e99c1fef57f587e2b68068de895e775310da"
+  },
+  {
+   "name": "outlets.js",
+   "size": 12667,
+   "sha256": "188fa10d97cb3835dbf70d9813c44d2c2aee400e28daa2c2a5797ff177ecdc7f"
+  },
+  {
+   "name": "passes.js",
+   "size": 6023,
+   "sha256": "621986cb487ce1bd4d6fb3d6a57afec836f2d8467047650028e974fc3a1149d9"
+  },
+  {
+   "name": "reading.js",
+   "size": 42117,
+   "sha256": "df3972155cfeef665345bd56b29a03f80ff1705b384e3c52fdface8945db3dd4"
+  },
+  {
+   "name": "red-moon.js",
+   "size": 2544,
+   "sha256": "6f8a2f84696ca0b007796c238a1c97110c9cd04c0390ed9572da1a84ee305c76"
+  },
+  {
+   "name": "satellite-LICENSE.txt",
+   "size": 1114,
+   "sha256": "68f09159260abc93ae30985052af180e38cc62d16b4ba1f58a98d576fbaa0859"
+  },
+  {
+   "name": "satellite.js",
+   "size": 24040,
+   "sha256": "6fd7487abb99bec37ea2c8d1f5739b59143a6130a00b0faa6c44dd44585aebbf"
+  },
+  {
+   "name": "sky.css",
+   "size": 28576,
+   "sha256": "cadbd2d7dd0f0ef27dd504fa0e9fce42a037ac8442125f4addcab0d782276437"
+  },
+  {
+   "name": "sky.js",
+   "size": 4724,
+   "sha256": "6bdf5dcd860cf6e0fd1af40301f73f47fd008cb04ce4561e99c7a7c47ce7de9a"
+  },
+  {
+   "name": "solar.js",
+   "size": 23565,
+   "sha256": "9cd39d74ce86aadf7cf20c016d94736354c19a1194a3f2211e20986ceb8b5d77"
+  },
+  {
+   "name": "sw.js",
+   "size": 1285,
+   "sha256": "d18e0e7d9937eac3cd7094a08aa4ac32be8861b5406d0335c618b696d18ccffb"
+  },
+  {
+   "name": "today.js",
+   "size": 6427,
+   "sha256": "9bad1548cb5a08c4c6d0b972976734f3ab1a7fbe6f3482b7ff83b99e5b2ae650"
+  },
+  {
+   "name": "update.js",
+   "size": 1436,
+   "sha256": "7932d1162c2f81cf70f3dc0ceee19bd5639f56b2fd1e22122971d76e2c64fc1b"
+  }
+ ]
+}

@@ -58,9 +58,32 @@ public class Main extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;
             }
+            /** Serve OTA-downloaded web files over the bundled copies. */
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                android.net.Uri uri = request.getUrl();
+                if ("file".equals(uri.getScheme()) && uri.getPath() != null
+                        && uri.getPath().startsWith("/android_asset/")) {
+                    String name = uri.getPath().substring("/android_asset/".length());
+                    java.io.File f = Update.override(Main.this, name);
+                    if (f != null) {
+                        try {
+                            String mime = name.endsWith(".html") ? "text/html"
+                                : name.endsWith(".js") ? "text/javascript"
+                                : name.endsWith(".css") ? "text/css"
+                                : name.endsWith(".json") || name.endsWith(".webmanifest") ? "application/json"
+                                : name.endsWith(".png") ? "image/png"
+                                : name.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream";
+                            return new WebResourceResponse(mime, "UTF-8", new java.io.FileInputStream(f));
+                        } catch (java.io.IOException ignored) { }
+                    }
+                }
+                return null;
+            }
         });
         page.addJavascriptInterface(new Bridge(), "SkyAndroid");
         page.loadUrl("file:///android_asset/index.html");
+        checkForUpdates();
+        later.postDelayed(hourlyUpdate, 3600000);
     }
 
     static String download(String address) throws IOException {
@@ -113,7 +136,36 @@ public class Main extends Activity {
 
     @Override public void onResume() {
         super.onResume();
-        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); }
+        if (page!=null && page.getUrl()!=null) { readRedMoon(); keepCalendars(); sendAlerts(false); checkForUpdates(); }
+    }
+
+    private final Runnable hourlyUpdate = new Runnable() {
+        @Override public void run() { checkForUpdates(); later.postDelayed(this, 3600000); }
+    };
+
+    /** Web changes apply themselves; a newer APK only prompts (Android
+        does not allow silent installs outside an app store). */
+    private void checkForUpdates() {
+        Update.check(this, (webUpdated, nativeCode, nativeName, apkUrl) -> runOnUiThread(() -> {
+            if (isDestroyed() || isFinishing()) return;
+            if (webUpdated) page.reload();
+            int mine = 0;
+            try { mine = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+            catch (Exception ignored) { }
+            android.content.SharedPreferences prefs = getSharedPreferences("ota", MODE_PRIVATE);
+            if (nativeCode > mine && nativeCode != prefs.getInt("promptedNative", 0)
+                    && apkUrl != null && apkUrl.startsWith("https://github.com/markboog/sky/")) {
+                prefs.edit().putInt("promptedNative", nativeCode).apply();
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("Sky update available")
+                    .setMessage("Version " + nativeName + " changes the Android app itself, so it needs a one-tap install. Web-only changes already update automatically.")
+                    .setPositiveButton("Download", (d, w) -> {
+                        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(apkUrl))); }
+                        catch (android.content.ActivityNotFoundException ignored) { }
+                    })
+                    .setNegativeButton("Later", null).show();
+            }
+        }));
     }
 
     /** Runs when Sky is opened and when its calendar is opened, not on every change, so it can never argue with Google's app in a loop. */
