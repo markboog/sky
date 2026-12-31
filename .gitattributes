@@ -1,1 +1,10 @@
-docs/* text eol=lf
+docs/*.js text eol=lf
+docs/*.css text eol=lf
+docs/*.html text eol=lf
+docs/*.json text eol=lf
+docs/*.svg text eol=lf
+docs/*.txt text eol=lf
+docs/*.md text eol=lf
+*.jpg binary
+*.png binary
+*.ico binary
