@@ -1,5 +1,5 @@
 {
- "webBuild": 5,
+ "webBuild": 6,
  "nativeVersionCode": 17,
  "nativeVersionName": "1.10.0",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -41,8 +41,8 @@
   },
   {
    "name": "app.js",
-   "size": 11836,
-   "sha256": "cbebebae90d73bde04d5a58b78b58e522f9637eb07dd422c4d318ca41abd1e5e"
+   "size": 11480,
+   "sha256": "28710773cd3eb0be911fb2ef19cf18e10b8ef9f03fbbf8abab996d16f57fd873"
   },
   {
    "name": "astronomy.js",
@@ -61,8 +61,8 @@
   },
   {
    "name": "compass.js",
-   "size": 6839,
-   "sha256": "c3feac427cc646ec84dc00c5dd8e086f2a541f8a6271e2afe384538ccaa99245"
+   "size": 7556,
+   "sha256": "610802c2a92956f8beb7ae6d9ed2430b595e7531130dce6de83571481aa029a0"
   },
   {
    "name": "conditions.js",

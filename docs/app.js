@@ -97,8 +97,6 @@ function render(p, weather) {
   ['sunrise','sunset','crescent','crescent'].forEach((name,i)=>{
     const row=el('times').children[i];
     row.firstChild.prepend(icon(name));
-    const when=s[['sunrise','sunset','moonrise','moonset'][i]];
-    if (when) row.firstChild.append(compassArrow(where(['Sun','Sun','Moon','Moon'][i],p,when).azimuth,row.firstChild.textContent));
     timed(row.lastChild,s[['sunrise','sunset','moonrise','moonset'][i]]);
   });
   rows('planets',s.planets.map(v=>[v.body+' · '+v.direction,time(v.from)+' – '+time(v.until)]));
@@ -106,7 +104,6 @@ function render(p, weather) {
     const photo=document.createElement('img');
     photo.src=v.body+'.jpg';
     photo.alt='';
-    el('planets').children[i].children[0].append(compassArrow(v.azimuth,v.body+' '+v.direction));
     timed(el('planets').children[i].lastChild,v.from,v.until);
     el('planets').children[i].prepend(photo);
   });
@@ -116,10 +113,10 @@ function render(p, weather) {
   s.events.forEach((v,i)=>{
     const row=el('events').children[i];
     row.firstChild.prepend(icon('star'));
-    if (v.azimuth!==undefined) row.firstChild.append(compassArrow(v.azimuth,v.name));
     timed(row.lastChild,v.time);
   });
   if (!s.events.length) text('events','No major moon or planetary events found.');
+  compassDecorate(s,p);
   watchSky(s,p);
   renderAlerts();
   renderConditions(weather,s);

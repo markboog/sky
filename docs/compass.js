@@ -61,17 +61,31 @@ function compassOnEvent(event) {
   compassState.heading=heading;
   if (!compassFrame) compassFrame=requestAnimationFrame(compassTick);
 }
+async function compassPermission() {
+  const request=window.DeviceOrientationEvent.requestPermission;
+  if (typeof request!=="function") return true;
+  try { return await request.call(window.DeviceOrientationEvent)==="granted"; }
+  catch { return false; }
+}
 async function compassStart() {
   if (!compassState.supported || compassState.listening || !compassState.enabled) { compassPaint(); return; }
-  const request=window.DeviceOrientationEvent.requestPermission;
-  if (typeof request==="function") {
-    try { if (await request.call(window.DeviceOrientationEvent)!=="granted") { compassPaint(); return; } }
-    catch { compassPaint(); return; }
-  }
+  if (!await compassPermission()) { compassPaint(); return; }
   compassState.listening=true;
   window.addEventListener("deviceorientationabsolute",compassOnEvent,true);
   window.addEventListener("deviceorientation",compassOnEvent,true);
   compassPaint();
+}
+/** Arrows beside sun/moon times, planets and directional events. */
+function compassDecorate(s,p) {
+  const bodies=["Sun","Sun","Moon","Moon"], keys=["sunrise","sunset","moonrise","moonset"];
+  Array.from(el("times").children).forEach((row,i)=>{
+    if (s[keys[i]]) row.firstChild.append(compassArrow(where(bodies[i],p,s[keys[i]]).azimuth,row.firstChild.textContent));
+  });
+  s.planets.forEach((v,i)=>el("planets").children[i]?.children[0]
+    .append(compassArrow(v.azimuth,v.body+" "+v.direction)));
+  s.events.forEach((v,i)=>{
+    if (v.azimuth!==undefined) el("events").children[i]?.firstChild.append(compassArrow(v.azimuth,v.name));
+  });
 }
 function compassStop() {
   compassState.listening=false;
