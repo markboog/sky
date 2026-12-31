@@ -1,5 +1,5 @@
 {
- "webBuild": 3,
+ "webBuild": 4,
  "nativeVersionCode": 17,
  "nativeVersionName": "1.10.0",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -41,8 +41,8 @@
   },
   {
    "name": "app.js",
-   "size": 11456,
-   "sha256": "9ef7f574c1f675ad304af83f13eec3dc9a07c9ac67e393e51524a8337ecf9efe"
+   "size": 11822,
+   "sha256": "36f12caf5e5da2a1bb7d272ec11639d5830f02bfff02a30cf7e6f15ba01eb3b6"
   },
   {
    "name": "astronomy.js",
@@ -60,14 +60,19 @@
    "sha256": "6963b160bbfab5ae7fe8376759f637708c0bfced62e8369751fddc91a5cb9579"
   },
   {
+   "name": "compass.js",
+   "size": 6695,
+   "sha256": "fc63068ab0c58b348aaf9fa3e7c0af7ffc9ff486eb57cdd9ed687a72c1299b97"
+  },
+  {
    "name": "conditions.js",
    "size": 15087,
    "sha256": "941ba8fb954a7fecef0d86212ee7f498c506acf192f29feed835afd2a7ea2cc1"
   },
   {
    "name": "details.js",
-   "size": 11214,
-   "sha256": "e831741421af2d89da857bafe70cf8bbb2055dc3a1c1e0fe354007316a329014"
+   "size": 11549,
+   "sha256": "22d92e70ddc53674f605fb253b855458f8dbc2aacfaa0bf728dce14fdfe80a5b"
   },
   {
    "name": "happenings.js",
@@ -96,8 +101,8 @@
   },
   {
    "name": "index.html",
-   "size": 10105,
-   "sha256": "3b3c438a0566dbadc052ca5f208ccd635d5d6eec74a321ecc2b9f212e5f5fdaa"
+   "size": 10146,
+   "sha256": "064570f09377449702866ac16bba8df7b55c464cc3366f812671ca357d7851ca"
   },
   {
    "name": "manifest.webmanifest",
@@ -121,8 +126,8 @@
   },
   {
    "name": "passes.js",
-   "size": 6023,
-   "sha256": "621986cb487ce1bd4d6fb3d6a57afec836f2d8467047650028e974fc3a1149d9"
+   "size": 6093,
+   "sha256": "e34d5cb240265dcde6b721b9d559150c69497f0546c2f2331dd2702294fa7509"
   },
   {
    "name": "reading.js",
@@ -146,13 +151,13 @@
   },
   {
    "name": "sky.css",
-   "size": 28576,
-   "sha256": "cadbd2d7dd0f0ef27dd504fa0e9fce42a037ac8442125f4addcab0d782276437"
+   "size": 29994,
+   "sha256": "59f2de71d7a5052c2d679f6d2274350b787706467b00d72bb030fbf3b8192597"
   },
   {
    "name": "sky.js",
-   "size": 4724,
-   "sha256": "6bdf5dcd860cf6e0fd1af40301f73f47fd008cb04ce4561e99c7a7c47ce7de9a"
+   "size": 5049,
+   "sha256": "8f8fc618bbcb0c442b68229df0300786cccceda1ecdda6287e4ab4235ed322a5"
   },
   {
    "name": "solar.js",
@@ -161,8 +166,8 @@
   },
   {
    "name": "sw.js",
-   "size": 1285,
-   "sha256": "a925a3599bac80cc5fd9252e6bddc82ae5d388f7b6041c6c00ce72e94ce6079e"
+   "size": 1298,
+   "sha256": "da322d61cf358ee84f3dfc03ce784b2fad772138113acfe84ae4e8f847a73fdd"
   },
   {
    "name": "today.js",
