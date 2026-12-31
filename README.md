@@ -37,3 +37,23 @@ Weather and geocoding by [Open-Meteo](https://open-meteo.com/). Sky positions by
 ## Development tools
 
 The JetBrains educational pack is available through 2027-02-17. Renew before it expires. Rider, DataGrip, PyCharm, and WebStorm are installed via JetBrains Toolbox; sign in to activate.
+
+## Updates (OTA)
+
+Web changes (`docs/`) update themselves — no ADB, no reinstall. The Android
+app checks `https://markboog.github.io/sky/version.json` on launch, on
+resume (at most every 15 minutes), and hourly while open. When `webBuild`
+increases it downloads the listed files, verifies each size and SHA-256,
+swaps them in atomically, and reloads. Any failure keeps the last good copy,
+and the bundled assets remain the offline fallback. The widget picks up web
+changes the next time the app runs. The hosted site does the same via its
+service worker plus an hourly `version.json` check.
+
+After changing anything in `docs/`, run `node scripts/version.mjs` (bumps
+`webBuild`, refreshes hashes) and commit `docs/version.json` with the change;
+a test fails if the manifest is stale. Bump `docs/sw.js` cache version too.
+
+Only native changes (`android/`, manifest, widget, bridge) need a new APK:
+bump `versionCode`/`versionName`, build, and publish the APK as a GitHub
+release. Installed apps then show a one-tap download prompt — Android does
+not allow silent installs outside an app store, so that tap is unavoidable.
