@@ -23,6 +23,12 @@ button:disabled {opacity:.45}
 .actions button,.calendar-actions button {font-size:14px;padding:10px 14px}
 header,form {display:flex;align-items:center;gap:10px}
 header {margin-bottom:14px}
+#app-header {position:sticky;top:0;z-index:4;padding:10px 0;background:linear-gradient(#1a2c4bf2,#16263ff2);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#page-title {font-size:20px;margin:0;min-width:64px}
+#pull-indicator {position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:5;background:#223a60;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px #0006;transition:transform .15s}
+#pull-indicator.spinning {animation:pull-pulse .8s ease-in-out infinite alternate}
+@keyframes pull-pulse {from {opacity:.65} to {opacity:1}}
+body {overscroll-behavior-y:contain}
 .picker {position:relative;flex:1;min-width:0;display:flex;align-items:center;background:var(--fill);border-radius:24px;padding-left:16px;color:var(--accent)}
 .picker select {appearance:none;background:none;height:48px;padding:0 40px 0 10px;font-weight:600;color:#f1f6ff;text-overflow:ellipsis}
 .picker select option {background:#1b2d49}
@@ -126,13 +132,17 @@ h2 {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;margi
 #happenings-body .row > span:last-child {white-space:nowrap;font-size:13px}
 #outdoor-body .note,#sky-rating-body .note {display:block;margin-top:8px}
 .solar-wrap {display:flex;justify-content:center;margin:2px 0 10px}
-#solar-canvas {width:100%;max-width:440px;aspect-ratio:1/1;display:block}
+#solar-canvas {width:100%;max-width:560px;aspect-ratio:1/1;display:block}
 .solar-readout {text-align:center;margin-bottom:8px}
 #solar-date {display:block;font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
 #solar-active {display:block;color:#cbe2ff;margin-top:2px;min-height:18px}
 #solar-slider {width:100%;padding:0;margin:6px 0 10px;background:none;accent-color:var(--accent);height:28px;box-sizing:border-box}
 .solar-controls {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .solar-controls button {font-size:13px;padding:9px 6px}
+.solar-jump {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.solar-jump label {display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.solar-jump select,.solar-jump input {flex:1 1 110px;min-width:0;padding:9px 10px;font-size:13px;color-scheme:dark}
+.solar-jump button {font-size:13px;padding:9px 12px;flex:0 0 auto}
 .solar-legend {display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--soft);margin-bottom:4px}
 .solar-legend span {display:inline-flex;align-items:center;gap:6px}
 .solar-legend i {display:inline-block;width:14px;height:3px;border-radius:2px}
@@ -398,3 +408,21 @@ dialog::backdrop {background:#050d1acc}
   .bar {display:none}
 }
 @media(prefers-reduced-motion:reduce) {* {animation:none !important;transition:none !important}}
+.compass-bar {display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;background:#ffffff0d}
+.compass-dial {flex:0 0 auto;width:46px;height:46px;padding:5px;border-radius:50%;background:#8fc4ff1f}
+.compass-dial svg {width:100%;height:100%;display:block}
+.dial-ring {fill:none;stroke:#8fc4ff88;stroke-width:1.6}
+.compass-dial-needle {transform-origin:50% 50%;transition:transform .18s linear}
+.needle-n {fill:#ffb52e}
+.needle-s {fill:#8ea1bb}
+.compass-words {display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:0}
+.compass-status {color:var(--soft)}
+.compass-arrow {display:inline-block;width:20px;height:20px;margin-left:7px;vertical-align:-4px;opacity:.45;transition:transform .18s linear,opacity .2s;will-change:transform}
+.compass-arrow svg {width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px #0006)}
+body.compass-live .compass-arrow {opacity:.95}
+body.compass-off .compass-arrow {display:none}
+.compass-arrow.aligned .needle-n {fill:#ffd042}
+.compass-arrow.aligned {filter:drop-shadow(0 0 5px #ffb52eaa)}
+@keyframes compass-sway {0%,100% {transform:rotate(-7deg)}50% {transform:rotate(7deg)}}
+body:not(.compass-live):not(.compass-off) .compass-dial-needle {animation:compass-sway 3.2s ease-in-out infinite;transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce) {.compass-dial-needle {animation:none}.compass-arrow {transition:none}}

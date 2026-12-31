@@ -37,15 +37,15 @@ function sky(lat, lon, timestamp) {
     for (var i=0; i<night.length; i++) {
       var p = position(body, night[i]);
       if (p.altitude >= 5) {
-        if (!window) window = {body:body, from:+night[i], direction:dirs[Math.round(p.azimuth/45)%8]};
+        if (!window) window = {body:body, from:+night[i], azimuth:Math.round(p.azimuth), direction:dirs[Math.round(p.azimuth/45)%8]};
         window.until = +night[i];
       } else if (window) break;
     }
     if (window && window.until > window.from) result.planets.push(window);
   });
   result.planets.sort(function(x,y){return x.from-y.from;});
-  function event(name, time) {
-    if (time >= timestamp && time <= timestamp+48*hour) result.events.push({name:name,time:time});
+  function event(name, time, azimuth) {
+    if (time >= timestamp && time <= timestamp+48*hour) result.events.push({name:name,time:time,azimuth:azimuth});
   }
   var q = a.SearchMoonQuarter(now);
   event(['New moon','First half moon','Full moon','Last half moon'][q.quarter],+q.time.date);
@@ -66,7 +66,7 @@ function sky(lat, lon, timestamp) {
         var when = timestamp+(i-1)*hour;
         var view = position(body,new Date(when));
         var visible = view.altitude>0 && position('Sun',new Date(when)).altitude<0;
-        event('Moon near '+body+(visible?' · '+dirs[Math.round(view.azimuth/45)%8]:' (poor visibility)'),when);
+        event('Moon near '+body+(visible?' · '+dirs[Math.round(view.azimuth/45)%8]:' (poor visibility)'),when,visible?Math.round(view.azimuth):undefined);
       }
       prev=current;
       current=next;

@@ -12,7 +12,9 @@
 <script defer src="red-moon.js"></script>
 <script defer src="astronomy.js"></script>
 <script defer src="sky.js"></script>
+<script defer src="compass.js"></script>
 <script defer src="app.js"></script>
+<script defer src="update.js"></script>
 <script defer src="ical.js"></script>
 <script defer src="calendar.js"></script>
 <script defer src="satellite.js"></script>
@@ -27,17 +29,19 @@
 <script defer src="markets.js"></script>
 <script defer src="outlets.js"></script>
 <script defer src="reading.js"></script>
+<script defer src="pull-refresh.js"></script>
 <script defer src="navigation.js"></script>
 </head>
 <body>
 <main>
 <div id="red-moon" hidden></div>
-<header><h1 id="page-title"></h1><label id="picker" class="picker" data-icon="place"><select id="places" aria-label="Saved locations"></select></label><button id="add" class="round" aria-label="Add location" data-icon="plus"></button><button id="refresh" class="round" aria-label="Refresh" data-icon="refresh"></button><button id="calendar-open" class="round" aria-label="Calendar" data-icon="calendar"></button></header>
+<header id="app-header"><h1 id="page-title"></h1><label id="picker" class="picker" data-icon="place"><select id="places" aria-label="Saved locations"></select></label><button id="add" class="round" aria-label="Add location" data-icon="plus"></button><button id="refresh" class="round" aria-label="Refresh" data-icon="refresh"></button><button id="check-updates" class="round" aria-label="Check for updates" title="Check for updates" data-icon="download"></button><button id="calendar-open" class="round" aria-label="Calendar" data-icon="calendar"></button></header>
 <section id="manage" hidden>
 <form id="search"><input id="query" placeholder="City or ZIP code" aria-label="City or ZIP code" required><button>Find</button></form>
 <div id="results"></div>
 <div class="actions"><button id="gps" data-icon="place">Use my location</button><button id="rename" data-icon="edit">Rename</button><button id="remove" data-icon="trash">Remove</button><button id="pin" data-icon="widget" hidden>Add widget</button></div>
 </section>
+<div id="pull-indicator" role="status" hidden>Pull to refresh</div>
 <div id="status" role="status"></div>
 <div id="fold-bar" hidden><button type="button">Collapse all sections</button></div>
 <section class="hero" data-tab="today"><h2 id="greeting"></h2><div id="greeting-date"></div><div id="glance"></div></section>

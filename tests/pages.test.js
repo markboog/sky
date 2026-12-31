@@ -102,3 +102,97 @@ test("collapsible section keys stay stable regardless of dynamic heading pills",
   assert.equal(box.sectionKey("","markets","Americas"),"markets:americas");
   assert.equal(box.sectionKey("","sky","Moon & sun"),"sky:moon-sun");
 });
+test("solar labels fit inside planets, speed steps and date jump offsets work",()=>{
+  const code=source("solar.js"), box=vm.createContext({Date});
+  vm.runInContext(code.slice(0,code.indexOf("// Deterministic seeded"))+";this.bodies=solarBodies;this.label=solarLabelFor;this.color=solarLabelColor;this.step=solarSpeedStep;this.off=solarOffsetForDate",box);
+  const measure=(text,px)=>text.length*px*0.6;
+  const jup=box.bodies.find(b=>b.name==="Jupiter"), merc=box.bodies.find(b=>b.name==="Mercury");
+  // Full name inside when it fits readably; otherwise unique initials inside.
+  assert.equal(box.label(jup,40,measure).text,"Jupiter");
+  assert.equal(box.label(merc,merc.size,measure).text,"Me");
+  assert.ok(box.bodies.every(b=>b.size>=7.5),"planets scaled up");
+  assert.equal(new Set(box.bodies.map(b=>b.short)).size,9,"initials unique");
+  assert.equal(box.color("#f0d399"),"#17233a");
+  assert.equal(box.color("#5a86ff"),"#ffffff");
+  assert.equal(box.step(0.25),0.5); assert.equal(box.step(1),2);
+  assert.equal(box.step(4),8); assert.equal(box.step(16),32);
+  assert.equal(box.step("bogus"),2);
+  const base=Date.UTC(2026,11,30,18,0,0);
+  assert.equal(box.off(base,"2026-12-30"),0);
+  assert.equal(box.off(base,"2027-01-29"),30);
+  assert.equal(box.off(base,"2026-12-01"),-29);
+  assert.equal(box.off(base,"not-a-date"),null);
+  assert.match(code,/solar-jump-days/); assert.match(code,/solar-jump-date/);
+  assert.match(code,/solar-speed/); assert.match(code,/Reset to today/);
+});
+
+test("OTA manifest hashes match the web files and update logic is sane",()=>{
+  const crypto=require("node:crypto");
+  const manifest=JSON.parse(source("version.json"));
+  assert.ok(manifest.webBuild>=1);
+  assert.equal(manifest.nativeVersionCode,18);
+  for(const f of manifest.files){
+    const data=fs.readFileSync(path.join(__dirname,"../docs",f.name));
+    assert.equal(data.length,f.size,f.name);
+    assert.equal(crypto.createHash("sha256").update(data).digest("hex"),f.sha256,f.name);
+  }
+  const listed=new Set(manifest.files.map(f=>f.name));
+  for(const name of fs.readdirSync(path.join(__dirname,"../docs")))
+    if(name!=="version.json") assert.ok(listed.has(name),name+" missing from version.json; run node scripts/version.mjs");
+  const box=vm.createContext({});
+  vm.runInContext(source("update.js")+";this.due=skyUpdateDue;this.newer=skyNewerBuild",box);
+  assert.equal(box.due(0,1000,3600000),true);
+  assert.equal(box.due(1000,2000,3600000),false);
+  assert.equal(box.newer(3,2),true); assert.equal(box.newer(2,2),false);
+});
+
+test("compass arrows use relative bearing and real device headings",()=>{
+  const box=vm.createContext({});
+  vm.runInContext(source("compass.js")+";this.rel=compassRelative;this.head=compassHeadingFrom;this.smooth=compassSmooth;this.delta=compassDelta",box);
+  assert.equal(box.rel(90,90),0);          // facing it: arrow straight up
+  assert.equal(box.rel(90,0),90);          // facing north, object east: arrow right
+  assert.equal(box.rel(0,90),270);
+  assert.equal(box.head({webkitCompassHeading:45}),45);          // iOS
+  assert.equal(box.head({absolute:true,alpha:270}),90);          // Android absolute
+  assert.equal(box.head({alpha:270}),null);                      // relative alpha is not a compass
+  assert.equal(box.head({webkitCompassHeading:350},90),80);      // screen rotation applied
+  assert.ok(box.smooth(350,10)>350);                             // eases across north, shortest arc
+  assert.equal(box.delta(350,10),20);
+  const code=source("compass.js");
+  assert.match(code,/requestPermission/); assert.match(code,/compass-arrows/);
+  assert.match(source("app.js"),/compassDecorate\(s,p\)/); assert.match(code,/compassArrow\(v\.azimuth/);
+  assert.match(source("passes.js"),/compassArrow\(pass\.azimuth/);
+  assert.match(source("details.js"),/compassArrow\(w\.azimuth/);
+});
+
+test("OTA force check, manual button, and cache bypass are wired",()=>{
+  const update=fs.readFileSync(path.join(__dirname,"../android/src/Update.java"),"utf8");
+  const main=fs.readFileSync(path.join(__dirname,"../android/src/Main.java"),"utf8");
+  assert.match(update,/check\(Context c, boolean force/);
+  assert.match(update,/if \(!force &&/);                       // cold launch/manual never throttled
+  assert.ok(update.indexOf('putLong("lastCheck"')>update.indexOf('version.json?t='),"stamp only after fetch");
+  assert.match(update,/name \+ "\?v=" \+ build/);              // CDN cache-bust per build
+  assert.match(main,/checkForUpdates\(true, false\).*cold launch/);
+  assert.match(main,/LOAD_NO_CACHE/);                            // intercept cannot be bypassed by cache
+  assert.match(update,/clearCache\(true\)/);
+  assert.match(main,/checkUpdates\(\)/);                        // bridge for the button
+  assert.match(update,/up to date \(web build/);
+  assert.match(source("index.html"),/id="check-updates"/);
+  assert.match(source("app.js"),/native\.checkUpdates/);
+  assert.match(source("update.js"),/skyCheckForUpdates/);
+  assert.ok(source("update.js").indexOf("setItem(CHECK")>source("update.js").indexOf("await res.json()"));
+});
+
+test("shared header and pull-to-refresh cover every tab",()=>{
+  const box=vm.createContext({});
+  vm.runInContext(source("pull-refresh.js").split("let pullStartY")[0]+";this.should=pullShouldRefresh",box);
+  assert.equal(box.should(0,80,0),true);
+  assert.equal(box.should(0,60,0),false);   // below threshold
+  assert.equal(box.should(0,120,40),false); // not at top
+  assert.match(source("index.html"),/id="app-header"/);
+  assert.match(source("index.html"),/pull-refresh\.js/);
+  assert.doesNotMatch(source("navigation.js"),/picker.*hidden/);
+  assert.match(source("pull-refresh.js"),/loadMarkets/);
+  assert.match(source("pull-refresh.js"),/loadReading\(true\)/);
+  assert.match(source("sky.css"),/#app-header \{position:sticky/);
+});

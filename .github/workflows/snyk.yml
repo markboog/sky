@@ -2,14 +2,9 @@ name: Snyk Security Scan
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: ["main"]
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - "docs/**"
-      - "android/**"
-      - ".github/workflows/snyk.yml"
+  # No pull_request trigger: Snyk free = 200 OSS + 100 Code private tests/mo
+  # org-wide; PR checks burned it. Weekly schedule + manual only.
+  # PR-time dependency scanning = OSV-Scanner + Trivy on Travis (free, no limit).
   schedule:
     - cron: "0 13 * * 1" # Weekly Monday 13:00 UTC
 
