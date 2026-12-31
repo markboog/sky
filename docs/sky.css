@@ -23,6 +23,12 @@ button:disabled {opacity:.45}
 .actions button,.calendar-actions button {font-size:14px;padding:10px 14px}
 header,form {display:flex;align-items:center;gap:10px}
 header {margin-bottom:14px}
+#app-header {position:sticky;top:0;z-index:4;padding:10px 0;background:linear-gradient(#1a2c4bf2,#16263ff2);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#page-title {font-size:20px;margin:0;min-width:64px}
+#pull-indicator {position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:5;background:#223a60;color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px #0006;transition:transform .15s}
+#pull-indicator.spinning {animation:pull-pulse .8s ease-in-out infinite alternate}
+@keyframes pull-pulse {from {opacity:.65} to {opacity:1}}
+body {overscroll-behavior-y:contain}
 .picker {position:relative;flex:1;min-width:0;display:flex;align-items:center;background:var(--fill);border-radius:24px;padding-left:16px;color:var(--accent)}
 .picker select {appearance:none;background:none;height:48px;padding:0 40px 0 10px;font-weight:600;color:#f1f6ff;text-overflow:ellipsis}
 .picker select option {background:#1b2d49}

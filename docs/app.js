@@ -219,7 +219,7 @@ function located(lat,lon) {
   add({name:'My location',lat,lon,zone:Intl.DateTimeFormat().resolvedOptions().timeZone});
 }
 el('places').onchange = e => {selected=Number(e.target.value);save();};
-el('refresh').onclick = refresh;
+el('refresh').onclick = ()=>typeof refreshCurrent==='function' ? refreshCurrent() : refresh();
 el('check-updates').onclick = () => {
   if (native && native.checkUpdates) { text('status','Checking for updates…'); native.checkUpdates(); }
   else if (window.skyCheckForUpdates) skyCheckForUpdates(true);

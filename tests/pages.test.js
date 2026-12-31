@@ -182,3 +182,17 @@ test("OTA force check, manual button, and cache bypass are wired",()=>{
   assert.match(source("update.js"),/skyCheckForUpdates/);
   assert.ok(source("update.js").indexOf("setItem(CHECK")>source("update.js").indexOf("await res.json()"));
 });
+
+test("shared header and pull-to-refresh cover every tab",()=>{
+  const box=vm.createContext({});
+  vm.runInContext(source("pull-refresh.js").split("let pullStartY")[0]+";this.should=pullShouldRefresh",box);
+  assert.equal(box.should(0,80,0),true);
+  assert.equal(box.should(0,60,0),false);   // below threshold
+  assert.equal(box.should(0,120,40),false); // not at top
+  assert.match(source("index.html"),/id="app-header"/);
+  assert.match(source("index.html"),/pull-refresh\.js/);
+  assert.doesNotMatch(source("navigation.js"),/picker.*hidden/);
+  assert.match(source("pull-refresh.js"),/loadMarkets/);
+  assert.match(source("pull-refresh.js"),/loadReading\(true\)/);
+  assert.match(source("sky.css"),/#app-header \{position:sticky/);
+});
