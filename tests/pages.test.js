@@ -8,6 +8,23 @@ function piece(name, from, to, wanted) {
   vm.runInContext(code.slice(start,end)+";this.found="+wanted,box);
   return box.found;
 }
+test("Red Moon only shows its name during the warning window and clears stale content",()=>{
+  const line={textContent:"",hidden:true};
+  const box=vm.createContext({document:{getElementById:()=>line}});
+  vm.runInContext(source("red-moon.js"),box);
+  for(const days of [0,-4]){
+    box.showRedMoon(days,true);
+    assert.equal(line.hidden,false);
+    assert.equal(line.textContent,"Red Moon");
+  }
+  for(const days of [1,null]){
+    box.showRedMoon(days);
+    assert.equal(line.hidden,true);
+    assert.equal(line.textContent,"");
+  }
+  assert.equal(box.redMoonState(100,[]).days,null);
+  assert.equal(box.redMoonState(100,[104]).days,0);
+});
 test("a quote compares the last price with the previous close and skips gaps",()=>{
   const read=piece("markets.js","function readQuote","function spark","readQuote");
   const q=read({close:[100,null,110,null],previousClose:100,start:10,end:20,timestamp:[10,12,14,16]});
