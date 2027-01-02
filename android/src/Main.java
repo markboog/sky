@@ -130,10 +130,8 @@ public class Main extends Activity {
         pool.execute(() -> {
             try {
                 JSONObject state=CalendarData.redMoon(this,false);
-                int count=state.getInt("futureCount");
-                send("showRedMoon("+state.getInt("days")+","+(count>0)+")");
-                if (CalendarData.permitted(this)) android.util.Log.i("Sky","Future matches: "+count+", basis: "+(count>0?"entry":"projection"));
-            } catch (Exception e) { send("redMoon(new Date())"); }
+                send("showRedMoon("+state.optInt("days",1)+")");
+            } catch (Exception e) { send("redMoon()"); }
         });
     }
 

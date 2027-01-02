@@ -171,10 +171,7 @@ section.foldable.folded > :not(h2) {display:none !important}
 #market-list section.foldable > h2 {justify-content:flex-start}
 #market-list section.foldable > h2 .pill {margin-left:auto;margin-right:6px}
 #market-list section.foldable > h2::after {margin-left:0}
-#red-moon {margin-bottom:12px;padding:0 6px;color:#a9b8d0;font-size:13px}
-.red-moon-date {display:block;font-size:13px;font-weight:400;margin-top:2px}
-#red-moon.rising {background:linear-gradient(155deg,#9c1429,#5c0815);color:#fff;font-size:clamp(21px,6.6vw,32px);font-weight:800;text-align:center;padding:22px 10px;border-radius:26px;box-shadow:0 10px 30px #b3002950}
-#red-moon.rising .red-moon-date {font-size:16px;font-weight:600;color:#ffe1e5;margin-top:8px}
+#red-moon {margin-bottom:12px;padding:0 6px;color:#d9a4ae;font-size:13px;font-weight:600}
 footer {padding:6px 10px}
 summary {cursor:pointer;font-weight:600;padding:10px 0}
 

@@ -1,5 +1,5 @@
 {
- "webBuild": 9,
+ "webBuild": 10,
  "nativeVersionCode": 18,
  "nativeVersionName": "1.10.1",
  "apkUrl": "https://github.com/markboog/sky/releases/latest",
@@ -141,8 +141,8 @@
   },
   {
    "name": "red-moon.js",
-   "size": 2544,
-   "sha256": "6f8a2f84696ca0b007796c238a1c97110c9cd04c0390ed9572da1a84ee305c76"
+   "size": 1602,
+   "sha256": "f30e9672a22b744e3471e7b86a8e071677e804a9c9d8b5d8cc3509fe8c2b361b"
   },
   {
    "name": "satellite-LICENSE.txt",
@@ -156,8 +156,8 @@
   },
   {
    "name": "sky.css",
-   "size": 30636,
-   "sha256": "b6bb585bf2af376a3340a58a64f58460fe95604c80b7b1565645dd59665b8876"
+   "size": 30263,
+   "sha256": "3630ac95cbd60c7c35f772695ebc81b02f12fe5844f77a52be2d3ce1cb2254b7"
   },
   {
    "name": "sky.js",
@@ -172,7 +172,7 @@
   {
    "name": "sw.js",
    "size": 1316,
-   "sha256": "af2b25e65590f35e09e969e5a19ef9de5a478edecf7a2634fa9c2433bd91cb75"
+   "sha256": "8f002d9472448adb8bc43604fe10c91420a8c5c86cde19db13c5ed91ae7697d8"
   },
   {
    "name": "today.js",

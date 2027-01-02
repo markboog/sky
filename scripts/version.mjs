@@ -2,7 +2,8 @@
 //   node scripts/version.mjs [webBuild]
 // webBuild defaults to previous + 1. Native fields mirror AndroidManifest.
 import fs from 'node:fs'; import crypto from 'node:crypto'; import path from 'node:path';
-const root=new URL('..',import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const root=fileURLToPath(new URL('..',import.meta.url));
 const manifest=fs.readFileSync(path.join(root,'android/AndroidManifest.xml'),'utf8');
 const prev=JSON.parse(fs.readFileSync(path.join(root,'docs/version.json'),'utf8').replace(/^\uFEFF/,'')||'{}');
 const files=fs.readdirSync(path.join(root,'docs')).filter(f=>f!=='version.json').sort().map(name=>{
