@@ -41,6 +41,10 @@ public class Main extends Activity {
         setContentView(root);
         root.requestApplyInsets();
         WebSettings settings = page.getSettings();
+        // JavaScript is required: the app UI is the bundled web app in docs/.
+        // Only file:///android_asset/index.html is loaded, navigation is blocked
+        // in shouldOverrideUrlLoading below, file/content access is off, and
+        // network loads from the page are blocked (native code fetches instead).
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);

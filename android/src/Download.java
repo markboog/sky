@@ -5,7 +5,13 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** Fetches a private iCal link. Never put the address in a log or an error message: anyone who has it can read the calendar. */
+/** Fetches a private iCal link the user pasted into a native dialog (never web
+ * content). Https only, no userinfo, redirects re-validated the same way, size
+ * capped, and the body is only ever parsed as a calendar. Hosts are not
+ * allowlisted or private-IP blocked: the subscription is user-configured and
+ * may legitimately be self-hosted; see .snyk. Web.java, which fetches URLs
+ * from web content, does block non-public addresses.
+ * Fetches a private iCal link. Never put the address in a log or an error message: anyone who has it can read the calendar. */
 final class Download {
     static final int LIMIT=5_000_000;
     final String text,tag;

@@ -1,0 +1,19 @@
+# Snyk Code exclusions, each documented. Snyk Code cannot ignore single
+# findings, so these are whole-file; keep this list as short as possible.
+version: v1.25.0
+exclude:
+  global:
+    # JavaScriptEnabled: the app UI is the bundled web app; only
+    # file:///android_asset/index.html loads, navigation is blocked,
+    # file/content access off, page network loads blocked. See Main.java.
+    - 'android/src/Main.java'
+    # SSRF: user-pasted iCal subscription URL from a native dialog.
+    # Https-only, no userinfo, redirects re-validated, size-capped,
+    # calendar-only parse. No host allowlist/private-IP block so
+    # self-hosted calendars keep working. See Download.java.
+    - 'android/src/Download.java'
+    # SSRF: already https-only, port 443 only, every hop's resolved
+    # addresses checked public (Web.isPublic) before connecting, and
+    # redirects re-validated. Snyk taint analysis does not model the
+    # resolved-address check, so this is a false positive.
+    - 'android/src/Web.java'
